@@ -141,7 +141,7 @@ const LOCAL_PLACE_PATTERN = /(식당|맛집|음식|카페|치킨|국밥|분식|�
 const PLACE_DISCOVERY_PATTERN = /(근처|주변|가까운|추천|찾아|어디|위치|주소|가는\s*길|가려면|지도|영업|문\s*(?:열|닫)|near|nearby|closest|recommend|find|where|location|address|directions?|map|open|hours|近く|周辺|おすすめ|探|どこ|場所|住所|地図|営業|附近|周边|周邊|最近|推荐|推薦|查找|哪里|哪裡|位置|地址|地图|地圖|营业|營業)/i;
 const PROPERTY_ARRIVAL_PATTERN = /(어나더\s*하우스|another\s*house|선일\s*빌딩|sunil\s*building|ソニルビル|동대문역\s*6번\s*출구|dongdaemun\s*(?:station\s*)?exit\s*6|東大門駅?\s*6番出口|东大门站?\s*6号出口|東大門站?\s*6號出口).{0,100}(입구|찾|어디|도착|가는\s*길|랜드마크|건물|리셉션|reception|entrance|find|arrive|directions?|landmark|building|入口|探|到着|行き方|建物|前台|櫃檯|怎么走|怎麼走)|(?:입구|찾|어디|도착|가는\s*길|랜드마크|건물|리셉션|reception|entrance|find|arrive|directions?|landmark|building|入口|探|到着|行き方|建物|前台|櫃檯|怎么走|怎麼走).{0,100}(어나더\s*하우스|another\s*house|선일\s*빌딩|sunil\s*building|ソニルビル|동대문역\s*6번\s*출구|dongdaemun\s*(?:station\s*)?exit\s*6|東大門駅?\s*6番出口|东大门站?\s*6号出口|東大門站?\s*6號出口)/i;
 const OUTBOUND_PUBLIC_ROUTE_PATTERN = /(?:숙소|어나더\s*하우스|another\s*house|property|hostel|当館|住宿).{0,120}(?:에서|from|から|从|從).{0,120}(?:가(?:는)?\s*(?:법|방법|길)|어떻게\s*가|how\s+(?:do|can)\s+.*(?:get|go)|directions?|行き方|怎么走|怎麼走)/i;
-const ROUTE_QUESTION_PATTERN = /(?:가는\s*(?:법|방법|길)|가려면|어떻게\s*(?:가|갈)|길찾기|경로|how\s+(?:do|can|should)\s+.*(?:get|go)|(?:get|go)\s+to|directions?\s+to|route\s+to|行き方|どうやって.*行|アクセス|怎么\s*(?:去|到)|怎麼\s*(?:去|到)|如何\s*(?:去|到)|前往.*(?:路线|路線))/i;
+const ROUTE_QUESTION_PATTERN = /(?:가는\s*(?:법|방법|길)|가려면|어떻게\s*(?:가|갈)|길찾기|경로|how\s+(?:do|can|should)\s+.*(?:get|go)|\b(?:get|go)\s+to\b|directions?\s+to|route\s+to|行き方|どうやって.*行|アクセス|怎么\s*(?:去|到)|怎麼\s*(?:去|到)|如何\s*(?:去|到)|前往.*(?:路线|路線))/i;
 const EXPLICIT_ROUTE_ORIGIN_PATTERN = /(?:에서|부터)\s*.{0,80}(?:가는|가려|어떻게|경로)|(?:출발|출발지)\s*[:：]?\s*\S+|\bfrom\s+\S+|\S+\s+から|(?:从|從)\s*\S+/i;
 const MAP_APP_GUIDANCE_PATTERN = /(지도\s*앱|어떤\s*지도|맵\s*앱|map\s*app|which\s*map|navigation\s*app|地図\s*アプリ|どの\s*地図|地图\s*(?:软件|应用)|地圖\s*(?:軟體|應用)|哪[个個]\s*地图|哪[個个]\s*地圖)/i;
 const NON_PLACE_TRAVEL_PATTERN = /(e[\s-]?sim|로밍|roaming|전압|콘센트|플러그|voltage|power\s*plug|socket|tax\s*refund|면세|地图\s*(?:软件|应用)|地圖\s*(?:軟體|應用)|地図\s*アプリ|电压|電壓|插头|插頭)/i;
@@ -239,9 +239,7 @@ function parseBody(req) {
 function anotherHouseAccessSupport(message, history, language) {
   const situation = keyCardSituation(message, history);
   const current = normalizeGuestLanguage(message);
-  const priorUserMessages = history.filter(item => item.role === "user").map(item => normalizeGuestLanguage(item.content));
-  const priorKeyIssue = priorUserMessages.some(text => isRoomKeyProblem(text));
-  const isAccessFollowup = priorKeyIssue && (ACCESS_RECOVERY_FAILED_PATTERN.test(current) || ACCESS_SHORT_CODE_CONFIRMATION_PATTERN.test(current) || ACCESS_CODE_REQUEST_PATTERN.test(current) || situation.followup);
+  const isAccessFollowup = situation.followup;
   const directKeyIssue = isRoomKeyProblem(current);
   const directCodeRequest = ACCESS_CODE_REQUEST_PATTERN.test(current);
   if (!directKeyIssue && !directCodeRequest && !isAccessFollowup) return null;
@@ -1678,7 +1676,7 @@ module.exports = require('../lib/telemetry.cjs').observeChat(async function hand
   res.json=payload=>{
     // Metadata is server-owned UI data, never guest-visible message text.
     if(payload?.answer)payload.answer=cleanAnswer(payload.answer);
-    if(payload?.answer && !payload.meta?.needsAirportDirection && (ROUTE_QUESTION_PATTERN.test(message)||payload.meta?.verifiedAirportJourney||payload.meta?.verifiedAirportArrival||payload.meta?.verifiedAirportTransport||payload.model==='another-house-verified-airport-bus')){
+    if(payload?.answer && !payload.meta?.accessSupport && !payload.meta?.needsAirportDirection && (ROUTE_QUESTION_PATTERN.test(message)||payload.meta?.verifiedAirportJourney||payload.meta?.verifiedAirportArrival||payload.meta?.verifiedAirportTransport||payload.model==='another-house-verified-airport-bus')){
       const direction=payload.meta?.mode?.includes('arrival')||AIRPORT_ROUTE_INTENT.classify(message,history)?.arrival?'arrival':'departure';
       const pointLinks=TRANSIT_MAPS.forAnswer(GUIDE_KNOWLEDGE,message,payload.answer,language,direction);
       payload.links=TRANSIT_MAPS.unique(payload.meta?.verifiedAirportJourney?[...(payload.links||[]),...pointLinks]:[...pointLinks,...(payload.links||[])]);
@@ -1715,7 +1713,7 @@ module.exports = require('../lib/telemetry.cjs').observeChat(async function hand
       const record=CONCIERGE_TRAINING.approvedAnswers.find(x=>x.intent==='key-card-recovery');
       answer=confirmedPolicy.ids.map(id=>id==='keycard'?localizedKeyCardRecovery(record.answer,language):GUIDE_KNOWLEDGE.confirmedPolicies[id].answer[language]).join('\n\n');
     }
-    return res.status(200).json({answer,model:'another-house-confirmed-policy',links:(confirmedPolicy.routes||[confirmedPolicy.route]).map(route=>guidePageLink(route,language)),mapContext:null,meta:{searched:false,confirmedPolicy:confirmedPolicy.id,policyVersion:GUIDE_KNOWLEDGE.confirmedPolicies.version,guideRoute:confirmedPolicy.route,durationMs:Date.now()-startedAt}});
+    return res.status(200).json({answer,model:'another-house-confirmed-policy',links:(confirmedPolicy.routes||[confirmedPolicy.route]).map(route=>guidePageLink(route,language)),mapContext:null,meta:{searched:false,confirmedPolicy:confirmedPolicy.id,policyVersion:GUIDE_KNOWLEDGE.confirmedPolicies.version,knowledgeVersion:GUIDE_KNOWLEDGE.version,guideRoute:confirmedPolicy.route,durationMs:Date.now()-startedAt}});
   }
   const mapFollowup = mapFollowupFromHistory(message, rawHistory, language);
   if (mapFollowup) {
@@ -1764,7 +1762,7 @@ module.exports = require('../lib/telemetry.cjs').observeChat(async function hand
   const earlyCheckin = needsSemanticAnswer ? null : verifiedEarlyCheckin(message, language);
   if (earlyCheckin) {
     console.log(JSON.stringify({ event: "concierge_verified_early_checkin", language, durationMs: Date.now() - startedAt }));
-    return res.status(200).json({ answer: earlyCheckin.answer, model: "another-house-verified-checkin", links: [guidePageLink("checkin", language)], mapContext: null, meta: { searched: false, verifiedEarlyCheckin: true, guideRoute: "checkin", durationMs: Date.now() - startedAt, knowledgeVersion: GUIDE_KNOWLEDGE.version } });
+    return res.status(200).json({ answer: earlyCheckin.answer, model: "another-house-verified-checkin", links: [guidePageLink("checkin", language)], mapContext: null, meta: { searched: false, verifiedEarlyCheckin: true, trainingIntent: "early-checkin", guideRoute: "checkin", durationMs: Date.now() - startedAt, knowledgeVersion: GUIDE_KNOWLEDGE.version } });
   }
   const lateCheckout = hasMultipleGuestQuestions(message) || stayIntent?.topic === "luggage" ? null : verifiedLateCheckout(message, language);
   if (lateCheckout) {

@@ -57,7 +57,7 @@ test('five-language checkin method reporting preserves mixed requests and the or
  for(const [language,,,,,questions]of cases)for(const question of questions){
   assert.equal(reportingIntent(question,'checkin-checkout-time'),'checkin-method',question);
   const original={kind:'chat',question,intent:'checkin-checkout-time'},snapshot=JSON.stringify(original),event=classifyEvent(original);
-  assert.equal(event.intent,'checkin-method');assert.equal(event.recordedIntent,'checkin-checkout-time');assert.equal(JSON.stringify(original),snapshot);assert.equal(event.classificationVersion,'2026-11-02.checkin-method.1');
+  assert.equal(event.intent,'checkin-method');assert.equal(event.recordedIntent,'checkin-checkout-time');assert.equal(JSON.stringify(original),snapshot);assert.equal(event.classificationVersion,'2026-11-30.intent.1');
  }
  for(const q of ['체크인 방법하고 짐보관','체크인 방법과 시간','얼리체크인 방법','How do I check in and leave luggage?','early check-in instructions','チェックイン方法と時間','アーリーチェックイン方法','入住方式和行李寄存','入住方式和退房时间','怎麼辦理入住和寄放行李？'])assert.equal(reportingIntent(q,'original'),'original',q);
 });
