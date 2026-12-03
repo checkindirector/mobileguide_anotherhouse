@@ -1647,6 +1647,11 @@ input,textarea,select{max-width:100%}
 .landing-hero{touch-action:pan-y}
 .landing-hero:before{transform:translate3d(0,0,0) scale(1.12)}
 .hero-photo{position:absolute;inset:-1px;z-index:0;opacity:0;transform:translate3d(0,0,0) scale(1);background-position:center;background-size:cover;background-repeat:no-repeat;transition:opacity .72s cubic-bezier(.22,1,.36,1)}
+/* The generic span max-width must not clip the carousel’s 1px overscan. */
+.screen.active .landing-hero .hero-photo{max-width:none}
+/* Keep home scrolling available without the long viewport scrollbar. */
+html:has(body.is-home){scrollbar-width:none}
+html:has(body.is-home)::-webkit-scrollbar{display:none}
 .hero-photo-primary{background-image:url('assets/images/main-01.webp')}
 .hero-photo-tertiary,.hero-photo-quaternary,.hero-photo-quinary{background-image:none}
 .hero-swipe-controls{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:1;transition:opacity .55s cubic-bezier(.22,1,.36,1)}

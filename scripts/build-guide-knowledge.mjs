@@ -5,7 +5,7 @@ import sharedDining from "../lib/shared-dining.cjs";
 import amenityInventory from "../assets/amenity-inventory.js";
 
 const root = resolve(import.meta.dirname, "..");
-const VERSION = "2026-11-30.1";
+const VERSION = "2026-12-03.1";
 const SITE_URL = "https://anotherhouse-guide.vercel.app/";
 const languages = ["ko", "en", "ja", "zh", "zh-TW"];
 const sourceScripts = [
