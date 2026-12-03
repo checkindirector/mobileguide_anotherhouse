@@ -24,9 +24,35 @@ async function ask(message,language,history=[]){
  try{await handler({method:'POST',headers:{'x-forwarded-for':'key-report-'+seq++},body:{message,language,history,telemetry:{optOut:true}}},res);assert.equal(res.statusCode,200,message);assert.equal(calls,0,message);return res.payload;}
  finally{global.fetch=previousFetch;if(previousCode===undefined)delete process.env.ANOTHER_HOUSE_COMMON_ENTRANCE_CODE;else process.env.ANOTHER_HOUSE_COMMON_ENTRANCE_CODE=previousCode;}
 }
+const lostOrUnspecifiedByLanguage = {
+ ko: ['룸키 잃어버렸어요', '분실한 게 아니라 키가 작동을 안 해요'],
+ en: ['My hotel card is lost', "I didn’t leave my room key inside; it’s missing"],
+ ja: ['部屋の鍵を忘れました', 'カードキーをなくした', 'ルームカードが開かない'],
+ zh: ['房间钥匙丢了', '房卡不见了'],
+ 'zh-TW': ['房間鑰匙遺失', '房卡不見了']
+};
+const replacementWording = /재발급|reissu|replac|再発行|补[发办]|補[發辦]/iu;
+
 for(const [lang,aliases,followups,contact,resolved,early,earlyAlias,otherKey]of cases){
- test(lang+': room-key synonyms and wording return the complete approved access advice',async()=>{
-  for(const message of aliases){assert.equal(isRoomKeyProblem(message),true,message);const p=await ask(message,lang);assert.equal(p.meta.trainingIntent,'key-card-recovery',message);assert.match(p.answer,/TESTACCESSCODE/);assert.match(p.answer,/예약\s*채널|booking[ -](?:platform|channel)|予約サイト|预订平台|訂房平台/);assert.doesNotMatch(p.answer,/1회|1回|one.time|一次|원격.*열어|We will unlock/);assert.ok(p.links.every(l=>l.kind==='guide'));if(lang!=='ko')assert.doesNotMatch(p.answer,/[가-힣]/);}
+ test(lang+': keys left inside lead with booking contact while lost keys get the issuance policy',async()=>{
+  const lostOrUnspecified = lostOrUnspecifiedByLanguage[lang];
+  const leftInside = aliases.filter(message => !lostOrUnspecified.includes(message));
+  for (const message of leftInside) {
+   const response = await ask(message, lang);
+   assert.equal(response.meta.trainingIntent, 'key-card-recovery', message);
+   assert.equal(response.meta.accessFollowupStage, 'key-left-inside', message);
+   assert.equal(response.answer.split('\n\n')[0], ACCESS_COPY[lang].leftInside);
+   assert.doesNotMatch(response.answer, replacementWording);
+   assert.match(response.answer.split('\n\n')[1], /TESTACCESSCODE/);
+   assert.ok(response.links.every(link => link.kind === 'guide'));
+   if (lang !== 'ko') assert.doesNotMatch(response.answer, /[가-힣]/);
+  }
+  for (const message of lostOrUnspecified) {
+   const response = await ask(message, lang);
+   assert.equal(response.meta.approvedAnswerId, 'Q019', message);
+   assert.match(response.answer, replacementWording, message);
+   assert.doesNotMatch(response.answer, /1회|1回|one.time|一次|원격.*열어|We will unlock/);
+  }
  });
  test(lang+': unresolved follow-ups give contact steps without repeating the initial policy',async()=>{
   const h=[{role:'user',content:aliases[0]}];
@@ -57,9 +83,12 @@ for(const [lang,aliases,followups]of cases)test(lang+': no-reply follow-up chang
 });
 
 test('follow-up steps defer explicit code or policy requests and completed checkout',()=>{
- const {accessFollowup}=require('../lib/key-access-followup.cjs');
- for(const [lang,aliases,followups,,resolved,,,otherKey]of cases){const h=[{role:'user',content:aliases[0]}];for(const q of [resolved,otherKey,'Wi-Fi','공항 가는 길'])assert.equal(accessFollowup(q,h,lang),null,q);assert.equal(accessFollowup(followups[0],[],lang),null);}
- for(const q of ['공용현관 비밀번호 알려주세요','What is the entrance code?','暗証番号を教えて','公共入口密码','公共入口密碼','카드키 몇 장까지 받을 수 있나요?','키를 방에 두고 나왔고 공항 가는 길도 알려줘','이미 체크아웃했고 룸키는 방 안에 두고 왔어요'])assert.equal(accessFollowup(q,[{role:'user',content:cases[0][1][0]}],'ko'),null,q);
+ const {keyAccessReply}=require('../lib/key-access-followup.cjs');
+ for(const [lang,aliases,followups,,resolved,,,otherKey]of cases){const h=[{role:'user',content:aliases[0]}];for(const q of [resolved,otherKey,'Wi-Fi','공항 가는 길'])assert.equal(keyAccessReply(q,h,lang),null,q);assert.equal(keyAccessReply(followups[0],[],lang),null);}
+ for(const q of ['공용현관 비밀번호 알려주세요','What is the entrance code?','暗証番号を教えて','公共入口密码','公共入口密碼','카드키 몇 장까지 받을 수 있나요?','키를 방에 두고 나왔고 공항 가는 길도 알려줘','이미 체크아웃했고 룸키는 방 안에 두고 왔어요',"I left my key inside and need laundry help","I already left the hostel and my key is inside the room"]) {
+  assert.equal(keyAccessReply(q, [], 'ko'), null, q);
+  assert.equal(keyAccessReply(q, [{role:'user',content:cases[0][1][0]}], 'ko'), null, q);
+ }
 });
 
 test('report corrections preserve compound questions, completed checkout and unrelated keys',()=>{
