@@ -283,7 +283,7 @@ test("a property question reaches the model with only its relevant guide and no 
   assert.equal(request.body.tool_choice, undefined);
   assert.equal(request.body.include, undefined);
   assert.equal(request.body.reasoning.effort, "low");
-  assert.match(request.body.instructions, /RELEVANT_CURRENT_GUIDE version 2026-12-03\.1/);
+  assert.match(request.body.instructions, /RELEVANT_CURRENT_GUIDE version 2026-12-03\.2/);
   assert.match(request.body.instructions, /The first sentence must answer the exact question clearly/);
   assert.match(request.body.instructions, /do not force that opening/);
   assert.match(request.body.instructions, /Never paste or paraphrase an entire guide section/);
@@ -297,7 +297,7 @@ test("a property question reaches the model with only its relevant guide and no 
   assert.match(request.body.instructions, /503호 앞 러기지룸/);
   assert.doesNotMatch(request.body.instructions, /LG FY9WTB|"dryCapacityKg":4\.5/);
   assert.doesNotMatch(request.body.instructions, /malicious/);
-  assert.equal(request.body.prompt_cache_key, "another-house-2026-12-03.1-ko-home");
+  assert.equal(request.body.prompt_cache_key, "another-house-2026-12-03.2-ko-home");
   assert.doesNotMatch(request.body.input.at(-1).content, /GUIDE_KNOWLEDGE|CURRENT_GUIDE/);
   assert.ok(request.body.instructions.length < 30000);
   assert.equal(res.payload.meta.cachedTokens, 80);
@@ -323,7 +323,7 @@ test("luggage storage is answered deterministically in all five languages", asyn
     assert.equal(res.payload.meta.searched, false);
     assert.equal(res.payload.meta.approvedWorkbook || res.payload.meta.verifiedTraining, true);
     assert.equal(res.payload.meta.trainingIntent, "luggage");
-    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.1");
+    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.2");
     assert.deepEqual(res.payload.links.map(link => [link.kind, link.route]), [["guide", "checkin"]]);
     assert.match(res.payload.answer, expected);
     assert.doesNotMatch(res.payload.answer, /최신 공개정보|public information|公开信息|公開資訊/);
@@ -690,7 +690,7 @@ test("late checkout preserves the workbook's firm deadline and contact instructi
     assert.equal(requests.length, 0);
     assert.equal(res.payload.model, language === "ko" ? "another-house-approved-workbook" : "another-house-verified-checkout");
     assert.equal(res.payload.meta.approvedWorkbook || res.payload.meta.verifiedLateCheckout, true);
-    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.1");
+    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.2");
     assert.match(res.payload.answer, expected);
     assert.doesNotMatch(res.payload.answer, /extensions are not available|レイトチェックアウトや時間延長はできません|不提供延迟退房|不提供延遲退房/);
     assert.equal(res.payload.links[0].route, "checkin");
@@ -713,7 +713,7 @@ test("early check-in adds pre-check-in luggage storage in every language without
     assert.equal(res.payload.model, language === "ko" ? "another-house-approved-workbook" : "another-house-verified-checkin");
     assert.equal(res.payload.meta.approvedWorkbook || res.payload.meta.verifiedEarlyCheckin, true);
     assert.equal(res.payload.meta.searched, false);
-    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.1");
+    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.2");
     assert.equal(res.payload.links[0].route, "checkin");
     assert.match(res.payload.answer, expected);
   }
@@ -859,7 +859,7 @@ test("a route with no origin defaults to Another House and uses compact route kn
   assert.match(request.body.instructions, /동대문역 6번 출구/);
   assert.doesNotMatch(request.body.instructions, /LG FY9WTB/);
   assert.ok(request.body.instructions.length < 27000);
-  assert.equal(request.body.prompt_cache_key, "another-house-2026-12-03.1-ko-route");
+  assert.equal(request.body.prompt_cache_key, "another-house-2026-12-03.2-ko-route");
   assert.equal(res.payload.meta.guideRoute, "transport");
   assert.deepEqual(res.payload.links.at(-1), handler._internals.guidePageLink("transport", "ko"));
 });
@@ -984,7 +984,7 @@ test("pre-verified Incheon airport timetable answers exact early departures with
   assert.equal(res.payload.model, "another-house-verified-airport-transport");
   assert.equal(res.payload.meta.searched, false);
   assert.equal(res.payload.meta.mode, "night");
-  assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.1");
+  assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.2");
   assert.match(res.payload.answer, /DDP 정류장 02:55 출발/);
   assert.match(res.payload.answer, /T1 04:15, T2 04:35/);
   assert.match(res.payload.answer, /평일·주말·공휴일/);
@@ -1127,7 +1127,7 @@ test("time-specific family dining combines current search with the complete loca
   assert.equal(request.body.reasoning.effort, "medium");
   assert.equal(res.payload.model, "gpt-5.4-mini");
   assert.equal(res.payload.meta.searched, true);
-  assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.1");
+  assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.2");
   assert.match(res.payload.answer, /본우리반상 동대문두타점/);
   assert.match(res.payload.answer, /라스트오더(?:가)? 21:00/);
   assert.match(res.payload.answer, /포메인RED 두타몰직영점/);
@@ -1374,10 +1374,10 @@ test("pre-verified route advice retains exact bus stops and both endpoint maps",
   assert.doesNotMatch(res.payload.answer, /MAP_SPOT/);
 });
 
-test("all room-key names and common loss phrasings reach the same approved recovery answer", async () => {
+test("room-key names distinguish actual loss from leaving the key in the room", async () => {
   const expected = hydrateExpected(handler._internals.CONCIERGE_TRAINING.approvedAnswers.find(record => record.intent === "key-card-recovery").answer);
   for (const noun of ["카드키", "카드 키", "키카드", "객실키", "객실 키", "룸키", "룸 키", "방키", "방 열쇠", "객실 열쇠", "출입카드키", "열쇠"]) {
-    for (const problem of ["분실", "잃어버렸어", "를 잃어버렸는데 어떻게해요?", " 두고 나옴", " 방 안에 놓고 문 닫았어요"]) {
+    for (const problem of ["분실", "잃어버렸어", "를 잃어버렸는데 어떻게해요?"]) {
       const res = await callAccess({ message: noun + " " + problem, language: "ko" });
       assert.equal(res.statusCode, 200, noun + problem);
       assert.equal(res.payload.answer, expected, noun + problem);
@@ -1386,12 +1386,15 @@ test("all room-key names and common loss phrasings reach the same approved recov
       assert.match(res.payload.answer, /최초 체크인 시 최대 3장/);
       assert.match(res.payload.answer, /TESTACCESSCODE/);
     }
-  }
-  for (const [language, message] of [["en", "I lost my room key"], ["en", "I left my hotel key in the room"], ["ja", "ルームキーをなくした"], ["ja", "部屋の鍵を部屋に置いたまま出ました"], ["zh", "房间钥匙丢了"], ["zh", "房卡忘在房间里了"], ["zh-TW", "房間鑰匙遺失"], ["zh-TW", "房卡留在房間裡了"]]) {
-    const res = await callAccess({ message, language });
-    assert.equal(res.payload.model, "another-house-approved-workbook", message);
-    assert.equal(res.payload.meta.approvedAnswerId, "Q019", message);
-    assert.match(res.payload.answer, /TESTACCESSCODE/);
+    for (const problem of ["두고 나옴", "방 안에 놓고 문 닫았어요"]) {
+      const message = noun + " " + problem;
+      const res = await callAccess({ message, language: "ko" });
+      assert.equal(res.statusCode, 200, message);
+      assert.equal(res.payload.meta.accessFollowupStage, "key-left-inside", message);
+      assert.match(res.payload.answer, /^예약한 사이트/);
+      assert.doesNotMatch(res.payload.answer, /재발급|3장/);
+      assert.match(res.payload.answer, /TESTACCESSCODE/);
+    }
   }
 });
 
@@ -1424,7 +1427,7 @@ test("short Wi-Fi questions use the latest workbook fact in all five languages",
     assert.equal(res.statusCode, 200, message);
     assert.equal(res.payload.model, language === "ko" ? "another-house-approved-workbook" : "another-house-verified-training", message);
     assert.match(res.payload.answer, /another.*another1234/is, message);
-    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.1", message);
+    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.2", message);
   }
 });
 
@@ -1566,9 +1569,9 @@ test("old chat history cannot revive withdrawn key replacement", async () => {
   assert.match(res.payload.answer,/얼리 체크인은 제공되지 않습니다/);
 });
 
-test("active key access problems use the latest workbook answer immediately", async () => {
+test("explicitly lost cards and entrance code requests retain the approved workbook answer", async () => {
   const expected = hydrateExpected(handler._internals.CONCIERGE_TRAINING.approvedAnswers.find(record => record.intent === "key-card-recovery").answer);
-  for (const message of ["룸키 두고나옴", "키카드를 놓고 나와서 못 들어가고 있어요", "공동현관 비밀번호 알려줘"]) {
+  for (const message of ["룸키 잃어버렸어요", "키카드 분실했어요", "공동현관 비밀번호 알려줘"]) {
     const res = await callAccess({ message, language: "ko", history: [] });
     assert.equal(res.statusCode, 200, message);
     assert.equal(res.payload.answer, expected, message);

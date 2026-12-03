@@ -1,6 +1,6 @@
 # Concierge knowledge audit
 
-Version: 2026-12-03.1
+Version: 2026-12-03.2
 
 | Area | Current page source | Previous chatbot state | Unified result |
 |---|---|---|---|
