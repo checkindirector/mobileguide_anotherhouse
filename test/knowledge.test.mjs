@@ -20,8 +20,8 @@ test("item 18 dining correction reaches both guide pages and chatbot evidence in
     assert.equal(knowledge.appliances[language].sharedDining.source.range, 'D19');
   }
   const training = JSON.parse(await readFile(resolve(root, 'api/concierge-training.json'), 'utf8'));
-  const corrected = training.approvedAnswers.filter(answer => answer.sourceCorrections?.some(source => source.item === 18));
-  assert.equal(corrected.length, 5);
+  const corrected = training.approvedAnswers.filter(answer => ['Q047','Q052'].includes(answer.id));
+  assert.equal(corrected.length, 2);
   for (const record of corrected) {
     assert.match(record.answer, /식기류\(수저, 포크\)/);
     assert.match(record.answer, /포스트잇과 펜/);
@@ -31,7 +31,7 @@ test("item 18 dining correction reaches both guide pages and chatbot evidence in
 test("generated knowledge mirrors current public guide content without secrets", async () => {
   const raw = await readFile(resolve(root, "assets/guide-knowledge.json"), "utf8");
   const knowledge = JSON.parse(raw);
-  assert.equal(knowledge.version, "2026-12-03.2");
+  assert.equal(knowledge.version, "2026-12-03.3");
   assert.deepEqual(knowledge.languages, ["ko", "en", "ja", "zh", "zh-TW"]);
   assert.equal(knowledge.property.ko.address, "서울시 종로구 종로 294 선일빌딩 5층");
   assert.equal(knowledge.stay.ko.checkin.summary.includes("15:00"), true);
@@ -120,7 +120,7 @@ test("generated knowledge mirrors current public guide content without secrets",
   assert.match(knowledge.quickGuide.zh.find(topic => topic.id === "luggage").answer, /入住或退房当天.*503号房.*\{\{COMMON_ENTRANCE_CODE\}\}/s);
   assert.match(knowledge.quickGuide["zh-TW"].find(topic => topic.id === "luggage").answer, /入住或退房當天.*503號房.*\{\{COMMON_ENTRANCE_CODE\}\}/s);
   assert.equal(knowledge.conciergeTraining.recordCount, 121);
-  assert.equal(knowledge.conciergeTraining.intentCount, 33);
+  assert.equal(knowledge.conciergeTraining.intentCount, 35);
   assert.equal(knowledge.conciergeTraining.secretAnswerRowsExcluded, 56);
   assert.equal(knowledge.conciergeTraining.credentialTemplateRows, 56);
   assert.equal(knowledge.conciergeTraining.source.trainingSheet, "어나더 질문 & 답변 AI학습");

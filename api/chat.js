@@ -2,10 +2,10 @@ const GUIDE_KNOWLEDGE = require("../assets/guide-knowledge.json");
 const AIRPORT_ROUTE_INTENT = require("../assets/airport-route-intent.js");
 const AIRPORT_JOURNEY = require("../assets/airport-journey.js");
 const CONCIERGE_TRAINING = require("./concierge-training.json");
-// Preserve the source archive, but never emit a known mislinked question as an
-// exact answer. Q015 asks kitchen floor; Q045 hairdryer; Q051 also groups TV,
-// clothes iron and AC controls under an unrelated shared-inventory paragraph.
-const SUPERSEDED_APPROVED_IDS = new Set(['Q020','Q070','Q015','Q045','Q051']);
+// Transit has a dedicated current guide. A kitchen inventory list also cannot
+// establish the kitchen's floor or whether a clothes iron is available.
+// Q041 is linked to the reply for an already-vacated room without a key.
+const SUPERSEDED_APPROVED_IDS = new Set(['Q020','Q070','Q015','Q041','Q081']);
 const SHARED_DINING = require("../lib/shared-dining.cjs");
 const AMENITY_FACTS = require("../lib/amenity-facts.cjs");
 const AMENITY_INVENTORY = require("../assets/amenity-inventory.js");
@@ -1691,7 +1691,7 @@ module.exports = require('../lib/telemetry.cjs').observeChat(async function hand
   if (operations?.intent==='shared-entrance-code' && anotherHouseAccessSupport(message,history,language)) operations=null;
   if (operations) {
     const approved = operations.intent==='checkin-method' ? CONCIERGE_TRAINING.approvedAnswers.find(x=>x.intent==='checkin-method') : null;
-    return res.status(200).json({answer:operations.answer,links:[guidePageLink(operations.route,language)],mapContext:null,model:'another-house-verified-operations',meta:{searched:false,trainingIntent:operations.intent,accessSupport:Boolean(operations.accessFollowupStage),accessFollowupStage:operations.accessFollowupStage||null,approvedWorkbook:Boolean(approved),approvedAnswerId:approved?.id||null,guideRoute:operations.route,sourceRows:approved?.sourceRows||operations.sourceRows||[],knowledgeVersion:GUIDE_KNOWLEDGE.version,durationMs:Date.now()-startedAt}});
+    return res.status(200).json({answer:operations.answer,links:[guidePageLink(operations.route,language)],mapContext:null,model:'another-house-verified-operations',meta:{searched:false,trainingIntent:operations.intent,accessSupport:Boolean(operations.accessFollowupStage),accessFollowupStage:operations.accessFollowupStage||null,approvedWorkbook:Boolean(approved),approvedAnswerId:approved?.id||null,guideRoute:operations.route,sourceRows:approved?.sourceRows||operations.sourceRows||[],sourceSummaryRows:operations.summaryRows||[],knowledgeVersion:GUIDE_KNOWLEDGE.version,durationMs:Date.now()-startedAt}});
   }
   const stayIntent = analyzeStayQuestion(message, history);
   const propertyHint = propertyQuestionHint(message);
@@ -1927,7 +1927,7 @@ ${stayIntent ? `PROPERTY_ROUTING_HINT: ${JSON.stringify(stayIntent)}. This is on
     prompt_cache_key: `another-house-${GUIDE_KNOWLEDGE.version}-${language}-${knowledgeCacheScope}`,
     store: false
   };
-  if(amenityQuestion)requestBody.instructions+='\nAMENITY ANSWER FORMAT: No workbook template ID is eligible for this request. Write a natural answer to the actual question using verifiedRequestedInventory, the current guide and relatedOperationsFacts. Address every requested object, location and condition. Do not output APPROVED_ANSWER_ID. Never substitute a general inventory paragraph for a TV, iron, air-conditioning control or unknown-item question.';
+  if(amenityQuestion)requestBody.instructions+='\nAMENITY ANSWER FORMAT: No workbook template ID is eligible for this request. Write a natural answer to the actual question using verifiedRequestedInventory, the current guide and relatedOperationsFacts. Address every requested object, location and condition. Do not output APPROVED_ANSWER_ID. Never substitute a general inventory paragraph for a TV, iron, air-conditioning control or unknown-item question. If the property guide does not confirm a clothes iron, kitchen floor, towel quantity or specific type of towel, say so; do not infer it from the hair straightener, property address or room towel provision.';
   if (requestedSearchLevel) {
     requestBody.tools = [{ type: "web_search", search_context_size: requestedSearchLevel, user_location: SEOUL_SEARCH_LOCATION }];
     requestBody.tool_choice = "required";

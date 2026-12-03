@@ -3,7 +3,7 @@
 // question may use a fixed answer; unknown words and conditions go to the model.
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ANOTHER_HOUSE_AMENITIES=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const source = {url:'https://docs.google.com/spreadsheets/d/11-CezKy5zGxL0lQuOKa86b7DwihfSH-ieCzJ7wIjPQ0/edit?gid=472542366',sheet:'어나더 요약',verifiedAt:'2026-11-02'};
+const source = {url:'https://docs.google.com/spreadsheets/d/11-CezKy5zGxL0lQuOKa86b7DwihfSH-ieCzJ7wIjPQ0/edit?gid=472542366',sheet:'어나더 요약',verifiedAt:'2026-12-03'};
 const languages = ['ko', 'en', 'ja', 'zh', 'zh-TW'];
 const overview = /^(?:(?:공용\s*(?:비품|용품)|공용\s*시설\s*비품)(?:은|이|에|에는)?\s*(?:뭐|무엇|어떤|목록|알려|있|준비|안내|좀|나요|어요|주세요|돼|되어|가|들|있는지|것|습니까|까요|\s|[?？.!])*|(?:(?:what|which)\s+)?(?:shared|common|communal)\s+(?:amenities|supplies|facilities)(?:\s+(?:are|do|you|have|available|provided|there|include|the|please|tell|me|about|what|is|list|of))*[?？.!]*|(?:共用|共有)(?:の)?(?:備品|アメニティ|設備)(?:は|が|に|を|何|なに|どんな|あります|ある|用意|教えて|ください|です|か|ます|されて|います|一覧|[?？。！\s])*|(?:公共|共用|公用)(?:备品|備品|用品|設備|设备)(?:有|哪些|什么|什麼|提供|吗|嗎|請問|请问|清单|清單|介紹|介绍|[?？。！\s])*)$/iu;
 const shared = {
@@ -73,7 +73,7 @@ function compose(analysis,language='ko') {
 function evidence(message,language='ko') {
   const analysis=analyze(message);if(!analysis.items.length)return null;
   return {source,range:[...new Set(analysis.items.flatMap(x=>x.range.split(',')))].join(','),requestedItems:analysis.items.map(x=>x.id),inventory:compose(analysis,language),
-    instruction:'Verified operator inventory. Address EVERY requested item and condition, including unknown additional items. Room towels and dental kits are provided IN rooms; spare supplies are also in GUEST BOX. Used towels go in the shower basket, not GUEST BOX. Hairdryer: shared bathroom. Straightener: GUEST BOX (return after use). Washer and dryer are one combination machine. Do not infer conditioner, soap, scissors, quantities, live stock, brands or compatibility. Q045 in the question sheet is mislinked to item 17; use bathroom item 19 for hairdryer, never the unrelated room list.'};
+    instruction:'Verified operator inventory. Address EVERY requested item and condition, including unknown additional items. Room towels and dental kits are provided IN rooms; spare supplies are also in GUEST BOX. Used towels go in the shower basket, not GUEST BOX. Hairdryer: shared bathroom. Straightener: GUEST BOX (return after use). Washer and dryer are one combination machine. Do not infer conditioner, soap, scissors, quantities, live stock, brands or compatibility. For a hair dryer, use the shared bathroom policy (item 19). The laundry equipment is free to use; detergent and fabric softener are provided.'};
 }
 // Older website-confirmed Guest Box supplies are not newly added sheet facts.
 // Keep their existing answers, but never let one swallow a second item/condition.
