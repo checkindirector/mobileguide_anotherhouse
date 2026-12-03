@@ -1691,7 +1691,7 @@ module.exports = require('../lib/telemetry.cjs').observeChat(async function hand
   if (operations?.intent==='shared-entrance-code' && anotherHouseAccessSupport(message,history,language)) operations=null;
   if (operations) {
     const approved = operations.intent==='checkin-method' ? CONCIERGE_TRAINING.approvedAnswers.find(x=>x.intent==='checkin-method') : null;
-    return res.status(200).json({answer:operations.answer,links:[guidePageLink(operations.route,language)],mapContext:null,model:'another-house-verified-operations',meta:{searched:false,trainingIntent:operations.intent,approvedWorkbook:Boolean(approved),approvedAnswerId:approved?.id||null,guideRoute:operations.route,sourceRows:approved?.sourceRows||operations.sourceRows||[],knowledgeVersion:GUIDE_KNOWLEDGE.version,durationMs:Date.now()-startedAt}});
+    return res.status(200).json({answer:operations.answer,links:[guidePageLink(operations.route,language)],mapContext:null,model:'another-house-verified-operations',meta:{searched:false,trainingIntent:operations.intent,accessSupport:Boolean(operations.accessFollowupStage),accessFollowupStage:operations.accessFollowupStage||null,approvedWorkbook:Boolean(approved),approvedAnswerId:approved?.id||null,guideRoute:operations.route,sourceRows:approved?.sourceRows||operations.sourceRows||[],knowledgeVersion:GUIDE_KNOWLEDGE.version,durationMs:Date.now()-startedAt}});
   }
   const stayIntent = analyzeStayQuestion(message, history);
   const propertyHint = propertyQuestionHint(message);
