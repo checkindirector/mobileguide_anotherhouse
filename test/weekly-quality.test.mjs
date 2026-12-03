@@ -43,7 +43,8 @@ test('direction clarification resolves to the correct stops and paired maps in e
 });
 test('full and item amenity paths retain the latest operator facts across all five languages',async()=>{
  const app=readFileSync(new URL('../assets/master-app.js',import.meta.url),'utf8'),fn=app.slice(app.indexOf('function fallbackInventory('),app.indexOf('async function browserFallback('));
- assert.equal(training.approvedAnswers.find(x=>x.id==='Q051').answer,inventory.shared.ko);
+ assert.equal(training.approvedAnswers.find(x=>x.id==='Q051').answer,knowledge.stay.ko.tvAndOtt.body);
+ assert.match(training.approvedAnswers.find(x=>x.id==='Q052').answer,/섬유유연제.*포스트잇과 펜.*무료/s);
  for(const [language,,q,softener,free]of cases){
   const p=await ask(q,language);assert.equal(p.answer,inventory.shared[language]);assert.match(p.answer,softener);assert.match(p.answer,free);assert.doesNotMatch(p.answer,/髮夾|发夹|hair clip/);
   assert.equal(facts.shared[language],inventory.shared[language]);assert.equal(knowledge.appliances[language].sharedInventory.inventory,inventory.shared[language]);

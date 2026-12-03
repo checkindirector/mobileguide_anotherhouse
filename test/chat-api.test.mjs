@@ -82,10 +82,10 @@ test("inventory synonyms, requested room locations and complete compounds work i
 test("unknown extra objects, conditions and failure reports cannot be swallowed by inventory replies", async()=>{
   const cases=[
     ['ko',['냄비랑 가위 있나요?','수건 안 있어요','샴푸랑 린스 있나요?','펜 몇개 있어요?','객실에 수건 없는데요']],
-    ['en',['Do you have pots and scissors?','Is shampoo and conditioner provided?','The hair dryer is broken','How many towels are provided?','Where can I buy a pen?']],
-    ['ja',['鍋とはさみはありますか？','シャンプーとコンディショナーはありますか？','ドライヤーが壊れました','タオルは何枚ですか？','ペンを買える店']],
-    ['zh',['有锅和剪刀吗？','有洗发水和护发素吗？','吹风机坏了','有几条毛巾？','附近哪里买笔']],
-    ['zh-TW',['有鍋子和剪刀嗎？','有洗髮精和護髮素嗎？','吹風機壞了','有幾條毛巾？','附近哪裡買筆']]
+    ['en',['Do you have pots and scissors?','Is shampoo and conditioner provided?','The hair dryer is broken','How many towels are provided and is there a cot?','Where can I buy a pen?']],
+    ['ja',['鍋とはさみはありますか？','シャンプーとコンディショナーはありますか？','ドライヤーが壊れました','ペンを買える店']],
+    ['zh',['有锅和剪刀吗？','有洗发水和护发素吗？','吹风机坏了','附近哪里买笔']],
+    ['zh-TW',['有鍋子和剪刀嗎？','有洗髮精和護髮素嗎？','吹風機壞了','附近哪裡買筆']]
   ];
   for(const [language,questions] of cases)for(const message of questions){
     const {res,request}=await callApi({message,language,telemetry:{optOut:true}},{output_text:'Please check the requested details. GUIDE_PAGE: appliances'},'inventory-guard-'+language+message);
@@ -123,13 +123,34 @@ test("ineligible template-only model output is repaired once and all usage is co
   assert.doesNotMatch(res.payload.answer,/APPROVED_ANSWER_ID|공용주방/);
 });
 
-test("mislinked source examples cannot return unrelated shared inventory",async()=>{
-  for(const message of ['공용 주방은 몇층입니까?','안녕하세요, 다리미 있으신가요?','혹시 에어컨 어떻게 키나요?']){
-    const {res,request}=await callApi({message,language:'ko'},{output_text:'질문에 해당하는 안내를 확인합니다. GUIDE_PAGE: appliances'},'mislinked-'+message);
-    assert.ok(request,message);assert.notEqual(res.payload.meta.approvedAnswerId,'Q051');
-    const evidence=request.body.instructions;
-    assert.doesNotMatch(evidence,/"id":"Q045"|"id":"Q051"|"id":"Q015"/);
-    assert.match(evidence,/TV는 설치되어 있지|운전 모드|냉난방/);
+test("the current workbook gives specific checkout and facility answers in all five languages",async()=>{
+  const languages = ['ko','en','ja','zh','zh-TW'];
+  const cases = [
+    ['checkout-method', [12], ['체크아웃 방법','How do I check out?','チェックアウト方法','怎么办理退房？','怎麼辦理退房？'], /키오스크.*천천히|kiosk.*slowly|キオスク.*ゆっくり|自助[机機].*(?:慢慢|[缓緩]慢)/u],
+    ['checkout-before-leaving', [14], ['퇴실 전에 무엇을 정리하나요?','What should I tidy before checking out?','退館前に何を片付ければよいですか？','退房前要整理什么？','退房前要整理什麼？'], /분리배출|sort the trash|分別|分类投放|分類投放/u],
+    ['climate-controls', [43], ['에어컨 어떻게 키나요?','How do I turn on the air conditioner?','エアコンはどうやってつけますか？','空调怎么开？','空調怎麼開？'], /왼쪽 아래 전원|lower-left power|左下の電源|左下角[电電]源/u],
+    ['towels-dryer', [17,18,19], ['수건과 건조기가 있습니까?','Are there towels and a dryer?','タオルと乾燥機はありますか？','有毛巾和烘干机吗？','有毛巾和烘衣機嗎？'], /GUEST BOX[\s\S]*(무료|free|無料|免费|免費)/u],
+    ['towels', [17,18], ['얼굴 수건은 1인 1장인가요?','How many hand towels per person?','フェイスタオルは一人一枚ですか？','每人有几条毛巾？','每人有幾條毛巾？'], /명시되어 있지|does not specify|記載されていません|未注明|未註明/u],
+    ['laundry-fee', [19], ['세탁기 건조기 무료인가요?','Are the washer and dryer free to use?','洗濯機と乾燥機は無料ですか？','洗衣机和烘干机免费吗？','洗衣機和烘衣機免費嗎？'], /무료.*유연제|free.*softener|無料.*柔軟剤|免费.*柔顺剂|免費.*柔軟精/u],
+    ['staff-hours', [31], ['직원 응대시간 언제예요?','What are the staff response hours?','スタッフの対応時間は何時ですか？','工作人员回复时间是几点？','工作人員回覆時間是幾點？'], /09:00.*18:00/u],
+    ['shared-kitchen-location', [19], ['공용 주방은 몇층입니까?','Which floor is the shared kitchen on?','共用キッチンは何階ですか？','公共厨房在几楼？','公共廚房在幾樓？'], /라운지|lounge|ラウンジ|休息区|休息區/u],
+    ['clothes-iron', [19], ['다리미 있으신가요?','Do you have a clothes iron?','衣類用のアイロンはありますか？','有熨斗吗？','有熨斗嗎？'], /비치 여부는 확인되지|does not confirm|有無は.*確認できません|未确认是否|未確認是否/u],
+    ['parking', [27], ['주차장 어디예요?','Where can I park?','駐車場はどこですか？','停车场在哪里？','停車場在哪裡？'], /20,000.*(?:확인|confirm|確認|确认)/u],
+    ['parcel-receipt', [28], ['숙소에서 택배 대리 수령돼요?','Can the property accept a parcel for me?','宅配便を代理で受け取ってもらえますか？','住宿方可代收快递吗？','住宿方可代收快遞嗎？'], /엘리베이터.*분실|lift.*lost|エレベーター.*紛失|[电電]梯.*[遗遺]失/u],
+    ['minor-stay', [29], ['18살 혼자 투숙할 수 있나요?','Can a 17-year-old stay alone?','17歳は一人で宿泊できますか？','17岁能单独入住吗？','17歲能單獨入住嗎？'], /동의서|consent form|同意書|同意书/u]
+  ];
+  for (const [intent, rows, questions, expected] of cases) {
+    for (const [index, message] of questions.entries()) {
+      const language = languages[index];
+      const {res, requests}=await callApi({message,language},{output_text:'Unexpected fallback'},'workbook-'+intent+'-'+language);
+      assert.equal(requests.length,0,message);
+      assert.equal(res.payload.meta.trainingIntent,intent,message);
+      assert.deepEqual(res.payload.meta.sourceSummaryRows,rows,message);
+      assert.match(res.payload.answer,expected,message);
+      assert.ok(res.payload.links.every(link => link.kind === 'guide'));
+      if (intent === 'shared-kitchen-location') assert.doesNotMatch(res.payload.answer,/5층|5th floor|5階|5[楼樓层層]/i);
+      if (intent === 'checkout-method' || intent === 'checkout-before-leaving') assert.doesNotMatch(res.payload.answer,/예약자 이름|booking name|early check.in|15:00/iu);
+    }
   }
 });
 
@@ -283,7 +304,7 @@ test("a property question reaches the model with only its relevant guide and no 
   assert.equal(request.body.tool_choice, undefined);
   assert.equal(request.body.include, undefined);
   assert.equal(request.body.reasoning.effort, "low");
-  assert.match(request.body.instructions, /RELEVANT_CURRENT_GUIDE version 2026-12-03\.2/);
+  assert.match(request.body.instructions, /RELEVANT_CURRENT_GUIDE version 2026-12-03\.3/);
   assert.match(request.body.instructions, /The first sentence must answer the exact question clearly/);
   assert.match(request.body.instructions, /do not force that opening/);
   assert.match(request.body.instructions, /Never paste or paraphrase an entire guide section/);
@@ -297,7 +318,7 @@ test("a property question reaches the model with only its relevant guide and no 
   assert.match(request.body.instructions, /503호 앞 러기지룸/);
   assert.doesNotMatch(request.body.instructions, /LG FY9WTB|"dryCapacityKg":4\.5/);
   assert.doesNotMatch(request.body.instructions, /malicious/);
-  assert.equal(request.body.prompt_cache_key, "another-house-2026-12-03.2-ko-home");
+  assert.equal(request.body.prompt_cache_key, "another-house-2026-12-03.3-ko-home");
   assert.doesNotMatch(request.body.input.at(-1).content, /GUIDE_KNOWLEDGE|CURRENT_GUIDE/);
   assert.ok(request.body.instructions.length < 30000);
   assert.equal(res.payload.meta.cachedTokens, 80);
@@ -323,7 +344,7 @@ test("luggage storage is answered deterministically in all five languages", asyn
     assert.equal(res.payload.meta.searched, false);
     assert.equal(res.payload.meta.approvedWorkbook || res.payload.meta.verifiedTraining, true);
     assert.equal(res.payload.meta.trainingIntent, "luggage");
-    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.2");
+    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.3");
     assert.deepEqual(res.payload.links.map(link => [link.kind, link.route]), [["guide", "checkin"]]);
     assert.match(res.payload.answer, expected);
     assert.doesNotMatch(res.payload.answer, /최신 공개정보|public information|公开信息|公開資訊/);
@@ -356,7 +377,7 @@ test("short luggage words and the full staff question set resolve to trained int
 
 test("approved workbook replies are returned verbatim for exact examples and clear topic requests", async () => {
   const records = handler._internals.CONCIERGE_TRAINING.approvedAnswers;
-  assert.equal(records.length, 36);
+  assert.equal(records.length, 39);
   assert.equal(records.reduce((count, record) => count + record.sourceRows.length, 0), 121);
   for (const [message, type] of [["얼리체크인", "얼리 체크인"], ["일찍 체크인할 수 있을까요?", "얼리 체크인"], ["얼리 첵인 가능?", "얼리 체크인"], ["짐", "짐보관 가능 여부 및 시간"], ["택배", "배송물 수령"], ["객실 청소", "객실 청소"], ["공용 욕실", "공용 욕실"], ["체크인 방법", "체크인 방법"]]) {
     const expected = records.find(record => record.type === type);
@@ -484,7 +505,7 @@ test("ambiguous overnight check-in reaches the model with booking-date clarifica
 test("nuanced property questions use the complete guide without a forced search", async () => {
   const cases = [
     ["Can I check in late?", "en", "checkin", "Self check-in is available from 15:00. Please follow the kiosk instructions."],
-    ["住宿可以停车吗", "zh", "checkin", "不可以，大楼内不提供停车位。请使用附近的付费停车场。"],
+    ["住宿的停车位可以提前预约吗？", "zh", "checkin", "请在使用前联系停车场确认是否可以预约。"],
     ["싱글룸이 몇 개야?", "ko", "gallery", "싱글룸은 11실입니다."],
   ];
   for (let index = 0; index < cases.length; index += 1) {
@@ -690,7 +711,7 @@ test("late checkout preserves the workbook's firm deadline and contact instructi
     assert.equal(requests.length, 0);
     assert.equal(res.payload.model, language === "ko" ? "another-house-approved-workbook" : "another-house-verified-checkout");
     assert.equal(res.payload.meta.approvedWorkbook || res.payload.meta.verifiedLateCheckout, true);
-    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.2");
+    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.3");
     assert.match(res.payload.answer, expected);
     assert.doesNotMatch(res.payload.answer, /extensions are not available|レイトチェックアウトや時間延長はできません|不提供延迟退房|不提供延遲退房/);
     assert.equal(res.payload.links[0].route, "checkin");
@@ -713,7 +734,7 @@ test("early check-in adds pre-check-in luggage storage in every language without
     assert.equal(res.payload.model, language === "ko" ? "another-house-approved-workbook" : "another-house-verified-checkin");
     assert.equal(res.payload.meta.approvedWorkbook || res.payload.meta.verifiedEarlyCheckin, true);
     assert.equal(res.payload.meta.searched, false);
-    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.2");
+    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.3");
     assert.equal(res.payload.links[0].route, "checkin");
     assert.match(res.payload.answer, expected);
   }
@@ -859,7 +880,7 @@ test("a route with no origin defaults to Another House and uses compact route kn
   assert.match(request.body.instructions, /동대문역 6번 출구/);
   assert.doesNotMatch(request.body.instructions, /LG FY9WTB/);
   assert.ok(request.body.instructions.length < 27000);
-  assert.equal(request.body.prompt_cache_key, "another-house-2026-12-03.2-ko-route");
+  assert.equal(request.body.prompt_cache_key, "another-house-2026-12-03.3-ko-route");
   assert.equal(res.payload.meta.guideRoute, "transport");
   assert.deepEqual(res.payload.links.at(-1), handler._internals.guidePageLink("transport", "ko"));
 });
@@ -984,7 +1005,7 @@ test("pre-verified Incheon airport timetable answers exact early departures with
   assert.equal(res.payload.model, "another-house-verified-airport-transport");
   assert.equal(res.payload.meta.searched, false);
   assert.equal(res.payload.meta.mode, "night");
-  assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.2");
+  assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.3");
   assert.match(res.payload.answer, /DDP 정류장 02:55 출발/);
   assert.match(res.payload.answer, /T1 04:15, T2 04:35/);
   assert.match(res.payload.answer, /평일·주말·공휴일/);
@@ -1127,7 +1148,7 @@ test("time-specific family dining combines current search with the complete loca
   assert.equal(request.body.reasoning.effort, "medium");
   assert.equal(res.payload.model, "gpt-5.4-mini");
   assert.equal(res.payload.meta.searched, true);
-  assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.2");
+  assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.3");
   assert.match(res.payload.answer, /본우리반상 동대문두타점/);
   assert.match(res.payload.answer, /라스트오더(?:가)? 21:00/);
   assert.match(res.payload.answer, /포메인RED 두타몰직영점/);
@@ -1427,7 +1448,7 @@ test("short Wi-Fi questions use the latest workbook fact in all five languages",
     assert.equal(res.statusCode, 200, message);
     assert.equal(res.payload.model, language === "ko" ? "another-house-approved-workbook" : "another-house-verified-training", message);
     assert.match(res.payload.answer, /another.*another1234/is, message);
-    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.2", message);
+    assert.equal(res.payload.meta.knowledgeVersion, "2026-12-03.3", message);
   }
 });
 
@@ -1458,7 +1479,7 @@ test("FAQ buttons return the workbook answers with in-site links", async () => {
   const types = [["체크인 시간", "체크인·체크아웃 시간"], ["체크인 방법", "체크인 방법"], ["얼리체크인", "얼리 체크인"], ["체크아웃 시간", "체크인·체크아웃 시간"], ["짐보관", "짐보관 가능 여부 및 시간"], ["공용비품", "비품"]];
   for (const [message, type] of types) {
     const res = await callAccess({ message, language: "ko" });
-    const expected=message==='체크아웃 시간'?'체크아웃은 오전 11시까지입니다.':message==='체크인 시간'?'체크인은 오후 3시부터 가능합니다. 오후 3시 이후에는 키오스크를 이용해 언제든지 비대면 체크인할 수 있습니다. ★ 카드키는 재발급되지 않습니다, 분실에 유의하십시오.':hydrateExpected(handler._internals.CONCIERGE_TRAINING.approvedAnswers.find(record => record.type === type).answer);
+    const expected=message==='공용비품'?handler._internals.GUIDE_KNOWLEDGE.appliances.ko.sharedInventory.inventory:message==='체크아웃 시간'?'체크아웃은 오전 11시까지입니다.':message==='체크인 시간'?'체크인은 오후 3시부터 가능합니다. 오후 3시 이후에는 키오스크를 이용해 언제든지 비대면 체크인할 수 있습니다. ★ 카드키는 재발급되지 않습니다, 분실에 유의하십시오.':hydrateExpected(handler._internals.CONCIERGE_TRAINING.approvedAnswers.find(record => record.type === type).answer);
     assert.equal(res.payload.answer, expected, message);
     assert.equal(res.payload.links[0].kind, "guide");
   }
