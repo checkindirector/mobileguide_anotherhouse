@@ -247,8 +247,8 @@ zh:{scope:'为您解答住宿与首尔旅行的实用问题。',suggestionTitle:
 }[lang];
 $('.chat-head p').textContent=ui.scope;$('.chat-suggestions-title').textContent=ui.suggestionTitle;$('#homeQuestionsTitle').textContent=ui.suggestionTitle;$$('[data-home-question] b').forEach((label,index)=>label.textContent=ui.suggestions[index]);$$('.suggestion').forEach((button,index)=>button.textContent=ui.suggestions[index]);$('#toast').textContent=ui.copied;$('#menuTop').setAttribute('aria-label',ui.menu);$('#closeMenu').setAttribute('aria-label',ui.close);$('#homeLangToggle').setAttribute('aria-label',ui.language);
 }
-function renderAll(){renderChatLauncher();renderChatLabels();document.documentElement.lang=lang;$('#homeLangText').textContent=langCode[lang];renderMenu();renderHome();renderHomeEditorial();renderSearchFaq();$('#conciergeGreeting').textContent=c().greeting;renderStayStory();renderCheckin();enhanceCheckin();renderRulesPage();renderBookingLinks();renderTransport();renderAirportDeparture();renderRestaurants();renderWifi();renderGuides();enhanceGuides();renderGallery();renderGuidebook();$('#chatLog .msg.bot').textContent=c().hello;$('.chat-note').textContent=c().note;$('#chatInput').placeholder=c().question;}
-function show(name,push=true){if(!$('.screen[data-screen="'+name+'"]'))name='home';if(document.documentElement.dataset.initialScreen==='tours'&&name!=='tours'){const home=window.ANOTHER_HOUSE_SEARCH?.[lang]?.path||'/';location.assign(home+(name==='home'?'':'?page='+encodeURIComponent(name)));return;}const previous=$('.screen.active')?.dataset.screen||'';markScreenExiting(previous,name);$$('.screen').forEach(e=>e.classList.toggle('active',e.dataset.screen===name));$$('.tab').forEach(e=>e.classList.toggle('active',e.dataset.go===name));if(name==='appliances')showApplianceCategory(null,false);const ready=document.body.classList.contains('motion-ready'),carouselReady=document.body.classList.contains('hero-carousel-ready');document.body.className='is-'+name+(ready?' motion-ready':'')+(carouselReady?' hero-carousel-ready':'');updateHeroSlideState();closeMenu();window.scrollTo({top:0,behavior:'instant'});refreshMotionForScreen(name);if(name==='home')scheduleHeroAuto();else clearTimeout(heroAutoTimer);if(push)history.pushState({screen:name},'',location.pathname+location.search);}function openMenu(){$('#menuPanel').classList.add('open');$('#menuBackdrop').classList.add('open')}function closeMenu(){$('#menuPanel').classList.remove('open');$('#menuBackdrop').classList.remove('open')}function openChat(){dismissChatGreeting();const panel=$('#chatPanel');if(!panel.classList.contains('open')){chatReturnFocus=document.activeElement;window.conciergeTelemetry?.open(lang)}panel.inert=false;panel.classList.add('open');$('#chatBackdrop').classList.add('open');$('#openChatFab').setAttribute('aria-expanded','true');setTimeout(()=>{if(panel.classList.contains('open'))$('#chatInput').focus()},80)}function closeChat(reason='close'){const panel=$('#chatPanel');if(!panel.classList.contains('open'))return;window.conciergeTelemetry?.close(typeof reason==='string'?reason:'close');panel.classList.remove('open');panel.inert=true;$('#chatBackdrop').classList.remove('open');$('#openChatFab').setAttribute('aria-expanded','false');if(chatReturnFocus?.isConnected)chatReturnFocus.focus();chatReturnFocus=null;}
+function renderAll(){renderChatLauncher();renderChatLabels();document.documentElement.lang=lang;$('#homeLangText').textContent=langCode[lang];renderMenu();renderHome();renderHomeEditorial();renderLocalEvents();renderSearchFaq();$('#conciergeGreeting').textContent=c().greeting;renderStayStory();renderCheckin();enhanceCheckin();renderRulesPage();renderBookingLinks();renderTransport();renderAirportDeparture();renderRestaurants();renderWifi();renderGuides();enhanceGuides();renderGallery();renderGuidebook();$('#chatLog .msg.bot').textContent=c().hello;$('.chat-note').textContent=c().note;$('#chatInput').placeholder=c().question;}
+function show(name,push=true){if(!$('.screen[data-screen="'+name+'"]'))name='home';if(document.documentElement.dataset.initialScreen==='tours'&&name!=='tours'){const home=window.ANOTHER_HOUSE_SEARCH?.[lang]?.path||'/';location.assign(home+(name==='home'?'':'?page='+encodeURIComponent(name)));return;}const previous=$('.screen.active')?.dataset.screen||'';markScreenExiting(previous,name);$$('.screen').forEach(e=>e.classList.toggle('active',e.dataset.screen===name));$$('.tab').forEach(e=>e.classList.toggle('active',e.dataset.go===name));if(name==='appliances')showApplianceCategory(null,false);const ready=document.body.classList.contains('motion-ready'),carouselReady=document.body.classList.contains('hero-carousel-ready');document.body.className='is-'+name+(ready?' motion-ready':'')+(carouselReady?' hero-carousel-ready':'');updateHeroSlideState();closeMenu();window.scrollTo({top:0,behavior:'instant'});if(name==='home')renderLocalEvents();refreshMotionForScreen(name);if(name==='home')scheduleHeroAuto();else clearTimeout(heroAutoTimer);if(push)history.pushState({screen:name},'',location.pathname+location.search);}function openMenu(){$('#menuPanel').classList.add('open');$('#menuBackdrop').classList.add('open')}function closeMenu(){$('#menuPanel').classList.remove('open');$('#menuBackdrop').classList.remove('open')}function openChat(){dismissChatGreeting();const panel=$('#chatPanel');if(!panel.classList.contains('open')){chatReturnFocus=document.activeElement;window.conciergeTelemetry?.open(lang)}panel.inert=false;panel.classList.add('open');$('#chatBackdrop').classList.add('open');$('#openChatFab').setAttribute('aria-expanded','true');setTimeout(()=>{if(panel.classList.contains('open'))$('#chatInput').focus()},80)}function closeChat(reason='close'){const panel=$('#chatPanel');if(!panel.classList.contains('open'))return;window.conciergeTelemetry?.close(typeof reason==='string'?reason:'close');panel.classList.remove('open');panel.inert=true;$('#chatBackdrop').classList.remove('open');$('#openChatFab').setAttribute('aria-expanded','false');if(chatReturnFocus?.isConnected)chatReturnFocus.focus();chatReturnFocus=null;}
 async function answer(q,tracking){try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,language:lang,history:chatHistory.slice(-12),requestId:tracking?.requestId,telemetry:tracking?.telemetry||window.conciergeTelemetry?.next()||{optOut:true}})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.answer)throw new Error(data.error||'AI response failed');return data}catch(error){window.conciergeTelemetry?.failure(lang);return {...await browserFallback(q),clientFallback:true}}}
 function renderChatResponse(message,response,question='',tracking){
   message.textContent=response.answer;
@@ -309,7 +309,146 @@ landingHero.addEventListener('pointerdown',e=>{if(!document.body.classList.conta
 landingHero.addEventListener('pointerup',e=>{if(heroSwipeStartX===null)return;const delta=e.clientX-heroSwipeStartX;heroSwipeStartX=null;if(Math.abs(delta)>=42)moveHeroSlide(delta<0?1:-1);});
 landingHero.addEventListener('pointercancel',()=>{heroSwipeStartX=null});
 $$('.scroll-cue').forEach(b=>b.onclick=()=>$(b.dataset.scrollTarget)?.scrollIntoView({behavior:'smooth'}));
-function restoreHomeAnchor(anchor){if(!['#bookingFaq','#homeBookingHint'].includes(anchor))return;const target=document.getElementById(anchor.slice(1));if(target)requestAnimationFrame(()=>target.scrollIntoView({block:'center',behavior:'instant'}));}
+function initLocalEvents() {
+  const section = $('#localEvents');
+  if (!section) return () => {};
+  const homeScreen = section.closest('.screen');
+  const navPaths = {
+    nearby:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    book:'<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 2v6M16 2v6M8 14h3M13 17h3"/>'
+  };
+  const navIcon = key => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${navPaths[key]}</svg>`;
+  const eventSketches = {
+    market: `<circle cx="99" cy="27" r="20" fill="#ffe0c8" stroke="none"/>
+      <path d="M5 67h132M20 71h42m14 0h42M13 65V36h46v29M10 36l8-15h36l8 15z" fill="#fff8ef"/>
+      <path d="M10 36v3q4 7 9 0 4 7 9 0 4 7 8 0 4 7 8 0 4 7 9 0 4 7 9 0v-3zM13 54h46v4H13z" fill="#ffc29a"/>
+      <path d="M19 36l5-15m4 15 2-15m6 15V21m8 15-2-15m11 15-5-15M20 44v9m32-9v9m-27 11v-6m11 6v-6m11 6v-6M29 54v-6h7v6m4 0v-8h5v8M9 8q27 14 59 1"/>
+      <path d="M17 12v5m10-2v4m10-3v3m10-4v4m10-6v4M89 66v-8h6v8"/>
+      <path d="M92 15 77 34h8L70 47h9L63 60h58l-16-13h9L99 34h8z" fill="#fff8ef"/>
+      <path d="M92 4l2 5 6 .5-5 4 1 6-4-3-5 3 1-6-5-4 7-.5z" fill="#ffc29a"/>
+      <path d="M81 29q7 4 20 0M76 42q17 7 32 0M72 53q24 8 41-1M123 17v10m-5-5h10m-2 14v6m-3-3h6"/>
+      <g fill="#d94b00" stroke="none"><circle cx="91" cy="31" r="2.4"/><circle cx="82" cy="44" r="2.4"/><circle cx="100" cy="45" r="2.4"/><circle cx="93" cy="56" r="2.4"/></g>`,
+    gate: `<circle cx="103" cy="23" r="19" stroke="none" fill="#ffc29a"/>
+      <path d="M30 43h82l5 23H25z" fill="#fff8ef"/><path d="M26 62h9m16 0h9m22 0h9m16 0h9M36 66v-6a7 7 0 0 1 14 0v6m12 0V56a9 9 0 0 1 18 0v10m12 0v-6a7 7 0 0 1 14 0v6" fill="white"/>
+      <path d="M39 34V19h64v15M31 42v-9h80v9" fill="#fff6ed"/>
+      <path d="M47 9h48q6 9 19 7-5 7-18 6H46q-13 1-18-6 13 2 19-7ZM38 26h66q9 7 20 4-6 7-20 7H38q-14 0-20-7 11 3 20-4Z" fill="#ffe0c8"/>
+      <path d="M42 7h58M28 43h86M9 66h124M38 71h66M50 22v4m12-4v4m18-4v4m12-4v4M41 37v6m12-6v6m9-6v6m18-6v6m9-6v6m12-6v6M66 37h10v6H66zM46 32h50M54 16h34M14 20V9M9 14.5h10m111 28v11m-5-5.5h10M7 45l10 13m1-15 3 10m103 7 9-5" stroke-width="1.25"/>`,
+    lantern: `<path d="M7 9 Q72 32 135 8 M33 17V26 M71 20V33 M109 16V24"/>
+      <g fill="#ffc29a"><ellipse cx="33" cy="38" rx="12" ry="11"/><ellipse cx="71" cy="46" rx="14" ry="12"/><ellipse cx="109" cy="36" rx="11" ry="10"/></g>
+      <path d="M29 27 Q33 24 37 27 M29 49H37 M33 49V55 M33 27 Q23 38 33 49 Q43 38 33 27 M65 34H77 M65 58H77 M71 58V64 M71 34 Q58 46 71 58 Q84 46 71 34 M105 25H113 M105 46H113 M109 46V52 M109 26 Q100 36 109 46 Q118 36 109 26 M8 62Q26 58 54 64 M21 68H41 M51 71H94 M86 63Q104 58 134 61 M106 67H123"/>`,
+    ddp: `<circle cx="98" cy="26" r="17" fill="#ffc29a" stroke="none"/>
+      <path d="M6 58 Q32 54 47 39 Q63 22 95 30 C116 35 128 46 133 55 Q111 68 66 61 Q35 55 6 58Z" fill="#faf6ee"/>
+      <path d="M10 58 C52 54 70 13 116 40 M18 58 C58 56 88 26 126 48 M38 59 Q77 51 132 55 M49 57 Q81 42 125 48 M32 55 Q40 56 45 59 M46 48 Q62 48 67 61 M58 39 Q86 42 91 63 M77 33 Q106 37 114 60 M62 62 L69 68 H114 L121 60 M12 68 H132 M72 63 V68 M81 63 V68 M90 63 V68 M99 63 V68 M108 63 V68" stroke-width="1"/>
+      <path d="M31 17 Q31 26 24 26 Q31 26 31 35 Q31 26 38 26 Q31 26 31 17Z M52 10V19 M48 14.5H56"/>`
+  };
+
+  let eventsVersion = '';
+  function renderLocalEvents() {
+    if (homeScreen && !homeScreen.classList.contains('active')) return;
+    const phrase = (ko, en, ja, zh, tw) => t({ko, en, ja, zh, 'zh-TW': tw});
+    const cards = window.anotherHouseEvents?.schedule() || [];
+    const version = lang + cards.map(e => e.id + e.date + '/' + e.offset + '/' + e.sessions[0].open).join(',');
+    if (version === eventsVersion) return;
+    eventsVersion = version;
+    section.hidden = !cards.length;
+    const deck = $('.events-deck',section);
+    const previous = $('.event-card[aria-current="true"]',deck)?.dataset.event;
+    if (!cards.length) {
+      deck.replaceChildren();
+      return;
+    }
+
+    $('#localEventsTitle').textContent = phrase('지금 서울에서','What’s on in Seoul','ソウルのイベント','首尔热门活动','首爾熱門活動');
+    const nav = $('.events-nav',section);
+    nav.hidden = cards.length < 2;
+    const [prev, next] = $$('button',nav);
+    prev.setAttribute('aria-label',phrase('이전 행사','Previous event','前のイベント','上一个活动','上一個活動'));
+    next.setAttribute('aria-label',phrase('다음 행사','Next event','次のイベント','下一个活动','下一個活動'));
+    const directions = phrase('숙소에서 길찾기','Directions from Another House','宿からのルート','从住宿出发','從住宿出發');
+    const details = phrase('공식 안내','Event details','公式案内','官方详情','官方詳情');
+    const free = phrase('무료','Free','無料','免费','免費');
+    const localDate = (date, year) => new Intl.DateTimeFormat(
+      {ko:'ko-KR',en:'en-GB',ja:'ja-JP',zh:'zh-CN','zh-TW':'zh-TW'}[lang],
+      {timeZone:'UTC',year:year?'numeric':undefined,month:lang==='en'?'short':'numeric',day:'numeric'}
+    ).format(new Date(date+'T00:00Z'));
+
+    deck.innerHTML = cards.map(event => {
+      const {id, title, category, venue, note, date, offset, sessions, start, end, url} = event;
+      const when = offset === 0 ? phrase('오늘','Today','本日','今天','今天')
+        : offset === 1 ? phrase('내일','Tomorrow','明日','明天','明天')
+        : phrase('진행 중','Now open','開催中','进行中','進行中');
+      const nextDay = phrase('다음 날','next day','翌日','次日','翌日');
+      const times = sessions.map(({open,close,closeDate,note:show},index) => {
+        const closing = '<time datetime="' + closeDate + 'T' + close + '+09:00">' + close + '</time>';
+        if (offset < 0) {
+          const until = phrase('{time}까지','until {time}','{time}まで','至 {time}','至 {time}');
+          return when + ' · ' + until.replace('{time}',closing);
+        }
+        const label = index ? esc(t(show)) : when;
+        const overnight = closeDate !== date ? nextDay + ' ' : '';
+        return label + ' <time datetime="' + date + 'T' + open + '+09:00">' + open + '</time>–' + overnight + closing;
+      }).join('<br>');
+      const params = new URLSearchParams({
+        api:'1', origin:'서울특별시 종로구 종로 294', destination:event.destination,
+        travelmode:'transit'
+      });
+      const route = 'https://www.google.com/maps/dir/?' + params;
+      const name = esc(t(title));
+      const yearsDiffer = start.slice(0,4) !== end.slice(0,4);
+      return `<article class="event-card" data-event="${id}" aria-labelledby="event-${id}">
+        <header>
+          <svg class="event-art" viewBox="0 0 142 76" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${eventSketches[id]}</svg>
+          <p class="event-type"><span>${event.fee ? esc(t(event.fee)) : free}</span> ${esc(t(category))}</p>
+          <h3 id="event-${id}">${name}</h3>
+        </header>
+        <p class="event-venue">${esc(t(venue))} · ${esc(t(note))}</p>
+        <div class="event-hours">
+          <p>${navIcon('book')}<span><time datetime="${start}">${localDate(start,yearsDiffer || lang!=='en')}</time> – <time datetime="${end}">${localDate(end,yearsDiffer || lang==='en')}</time></span></p>
+          <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span>${times}</span></p>
+        </div>
+        <div class="event-links">
+          <a href="${esc(route)}" target="_blank" rel="noopener noreferrer" aria-label="${directions} · ${name}">${navIcon('nearby')}${directions}</a>
+          <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${details} · ${name}">${details}<span class="mi" aria-hidden="true">open_in_new</span></a>
+        </div>
+      </article>`;
+    }).join('');
+
+    const items = Array.from(deck.children);
+    let current = -1;
+    function select(index) {
+      if (index === current || !items[index]) return;
+      current = index;
+      $('.events-count',nav).textContent = (index+1)+' / '+items.length;
+      items.forEach((item, i) => {
+        item.setAttribute('aria-current',String(i === index));
+        item.inert = i !== index;
+      });
+    }
+    function go(index) {
+      const target = (index+items.length)%items.length;
+      deck.scrollTo({left:target*deck.clientWidth,behavior:'instant'});
+      select(target);
+    }
+    prev.onclick = () => go(current-1);
+    next.onclick = () => go(current+1);
+    deck.onscroll = () => {
+      if (deck.clientWidth) select(Math.round(deck.scrollLeft/deck.clientWidth));
+    };
+    go(Math.max(0, cards.findIndex(card => card.id === previous)));
+  }
+
+  window.addEventListener('pageshow', renderLocalEvents);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) renderLocalEvents();
+  });
+  setInterval(() => {
+    if (!document.hidden) renderLocalEvents();
+  }, 60000);
+  return renderLocalEvents;
+}
+const renderLocalEvents = initLocalEvents();
+
+function restoreHomeAnchor(anchor){if(!['#bookingFaq','#homeBookingHint','#localEvents'].includes(anchor))return;const target=document.getElementById(anchor.slice(1));if(target&&!target.hidden)requestAnimationFrame(()=>target.scrollIntoView({block:'center',behavior:'instant'}));}
 let chatPending=false;
-async function ask(q){q=String(q||'').trim();if(!q||chatPending)return;openChat();chatPending=true;const tracking=window.conciergeTelemetry?.begin(lang),sendButton=$('.send-btn'),input=$('#chatInput'),status=chatStatus[lang]||chatStatus.ko;sendButton.disabled=true;input.disabled=true;input.value='';const userMessage=document.createElement('div');userMessage.className='msg user';userMessage.textContent=q;const botMessage=document.createElement('div');botMessage.className='msg bot typing';botMessage.textContent=status.thinking;$('#chatLog').append(userMessage,botMessage);$('#chatLog').scrollTop=$('#chatLog').scrollHeight;try{const response=await answer(q,tracking);renderChatResponse(botMessage,response,q,tracking);window.conciergeTelemetry?.decorate(botMessage,tracking);window.conciergeTelemetry?.finish(tracking,response.clientFallback?'fallback':'answer');chatHistory.push({role:'user',text:q},{role:'assistant',text:response.answer,mapContext:response.mapContext||null});if(chatHistory.length>12)chatHistory.splice(0,chatHistory.length-12)}catch(error){botMessage.textContent=status.error;window.conciergeTelemetry?.finish(tracking,'error')}finally{botMessage.classList.remove('typing');chatPending=false;sendButton.disabled=false;input.disabled=false;if($('#chatPanel').classList.contains('open'))input.focus();$('#chatLog').scrollTop=$('#chatLog').scrollHeight}}$('#chatForm').onsubmit=e=>{e.preventDefault();ask($('#chatInput').value)};$('#conciergeAskForm').onsubmit=e=>{e.preventDefault();const input=$('#conciergeAskInput'),question=input.value;input.value='';ask(question)};$$('.suggestion,[data-home-question]').forEach(b=>b.onclick=()=>{const surface=b.matches('[data-home-question]')?'home':'chat',buttons=surface==='home'?$$('[data-home-question]'):$$('.suggestion');window.conciergeTelemetry?.faq(buttons.indexOf(b),surface,!chatPending,lang);ask(b.textContent)});window.onpopstate=e=>show(e.state?.screen||'home',false);const params=new URLSearchParams(location.search),requestedScreen=params.get('page'),requestedFocus=params.get('focus');const allowedScreens=new Set($$('.screen').map(screen=>screen.dataset.screen));const homeAnchor=['#bookingFaq','#homeBookingHint'].includes(location.hash)?location.hash:'';const initialScreen=homeAnchor?'home':history.state?.screen||(allowedScreens.has(requestedScreen)?requestedScreen:document.documentElement.dataset.initialScreen||'home');renderAll();initMotion();show(initialScreen,false);revealGuideFocus(initialScreen,requestedFocus,false);initChatGreeting();history.replaceState({screen:initialScreen},'',location.pathname+location.search+homeAnchor);restoreHomeAnchor(homeAnchor);
+async function ask(q){q=String(q||'').trim();if(!q||chatPending)return;openChat();chatPending=true;const tracking=window.conciergeTelemetry?.begin(lang),sendButton=$('.send-btn'),input=$('#chatInput'),status=chatStatus[lang]||chatStatus.ko;sendButton.disabled=true;input.disabled=true;input.value='';const userMessage=document.createElement('div');userMessage.className='msg user';userMessage.textContent=q;const botMessage=document.createElement('div');botMessage.className='msg bot typing';botMessage.textContent=status.thinking;$('#chatLog').append(userMessage,botMessage);$('#chatLog').scrollTop=$('#chatLog').scrollHeight;try{const response=await answer(q,tracking);renderChatResponse(botMessage,response,q,tracking);window.conciergeTelemetry?.decorate(botMessage,tracking);window.conciergeTelemetry?.finish(tracking,response.clientFallback?'fallback':'answer');chatHistory.push({role:'user',text:q},{role:'assistant',text:response.answer,mapContext:response.mapContext||null});if(chatHistory.length>12)chatHistory.splice(0,chatHistory.length-12)}catch(error){botMessage.textContent=status.error;window.conciergeTelemetry?.finish(tracking,'error')}finally{botMessage.classList.remove('typing');chatPending=false;sendButton.disabled=false;input.disabled=false;if($('#chatPanel').classList.contains('open'))input.focus();$('#chatLog').scrollTop=$('#chatLog').scrollHeight}}$('#chatForm').onsubmit=e=>{e.preventDefault();ask($('#chatInput').value)};$('#conciergeAskForm').onsubmit=e=>{e.preventDefault();const input=$('#conciergeAskInput'),question=input.value;input.value='';ask(question)};$$('.suggestion,[data-home-question]').forEach(b=>b.onclick=()=>{const surface=b.matches('[data-home-question]')?'home':'chat',buttons=surface==='home'?$$('[data-home-question]'):$$('.suggestion');window.conciergeTelemetry?.faq(buttons.indexOf(b),surface,!chatPending,lang);ask(b.textContent)});window.onpopstate=e=>show(e.state?.screen||'home',false);const params=new URLSearchParams(location.search),requestedScreen=params.get('page'),requestedFocus=params.get('focus');const allowedScreens=new Set($$('.screen').map(screen=>screen.dataset.screen));const homeAnchor=['#bookingFaq','#homeBookingHint','#localEvents'].includes(location.hash)?location.hash:'';const initialScreen=homeAnchor?'home':history.state?.screen||(allowedScreens.has(requestedScreen)?requestedScreen:document.documentElement.dataset.initialScreen||'home');renderAll();initMotion();show(initialScreen,false);revealGuideFocus(initialScreen,requestedFocus,false);initChatGreeting();history.replaceState({screen:initialScreen},'',location.pathname+location.search+homeAnchor);restoreHomeAnchor(homeAnchor);
 })();

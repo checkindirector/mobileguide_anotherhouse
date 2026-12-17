@@ -153,8 +153,8 @@ test('room-guide return links restore the intended home section after app initia
   const calls = [];
   const context = vm.createContext({document:{getElementById:id=>({scrollIntoView:options=>calls.push({id,...options})})},requestAnimationFrame:fn=>fn()});
   vm.runInContext(source, context);
-  for (const anchor of ['#bookingFaq','#homeBookingHint','#untrusted','']) vm.runInContext(`restoreHomeAnchor(${JSON.stringify(anchor)})`, context);
-  assert.deepEqual(calls.map(call=>call.id), ['bookingFaq','homeBookingHint']);
+  for (const anchor of ['#bookingFaq','#homeBookingHint','#localEvents','#untrusted','']) vm.runInContext(`restoreHomeAnchor(${JSON.stringify(anchor)})`, context);
+  assert.deepEqual(calls.map(call=>call.id), ['bookingFaq','homeBookingHint','localEvents']);
   assert.ok(calls.every(call=>call.block==='center'));
   assert.ok(app.includes("const initialScreen=homeAnchor?'home':"));
   assert.ok(app.includes("location.pathname+location.search+homeAnchor);restoreHomeAnchor(homeAnchor)"));
