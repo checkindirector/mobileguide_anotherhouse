@@ -29,5 +29,5 @@ test('Taiwan locale is selectable, stored, and sent through AI concierge routing
   assert.match(source,/message:q,language:lang,history:chatHistory\.slice\(-12\)/);
   assert.doesNotMatch(source,/buildChatContext/);
   assert.match(source,/'zh-TW':\{thinking:'正在查看指南…'/);
-  assert.match(source,/window\.ANOTHER_HOUSE_TOURS/);
+  assert.match(await read('assets/guest-navigation.js'),/window\.ANOTHER_HOUSE_TOURS/);
 });

@@ -157,7 +157,7 @@ test('room-guide return links restore the intended home section after app initia
   assert.deepEqual(calls.map(call=>call.id), ['bookingFaq','homeBookingHint','localEvents']);
   assert.ok(calls.every(call=>call.block==='center'));
   assert.ok(app.includes("const initialScreen=homeAnchor?'home':"));
-  assert.ok(app.includes("location.pathname+location.search+homeAnchor);restoreHomeAnchor(homeAnchor)"));
+  assert.ok(app.includes("location.pathname+location.search+homeAnchor);") && app.includes("restoreHomeAnchor(homeAnchor)"));
 });
 
 test('sitemap covers all canonical homepages and the original HTML alias remains identical', async () => {

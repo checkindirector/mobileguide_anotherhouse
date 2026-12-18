@@ -13,7 +13,7 @@ const origin = 'https://anotherhouse-guide.vercel.app';
 const source = await readFile(resolve(root, 'index.html'), 'utf8');
 const master = await readFile(resolve(root, 'assets/master-app.js'), 'utf8');
 const tourApp = await readFile(resolve(root, 'assets/tour-app.js'), 'utf8');
-const sourceScripts = ['site-data', 'gallery-data', 'operations-policies', 'content-updates', 'gallery-overrides', 'restaurant-data', 'restaurant-expanded', 'tour-data', 'search-content'];
+const sourceScripts = ['site-data', 'gallery-data', 'operations-policies', 'content-updates', 'gallery-overrides', 'restaurant-data', 'restaurant-expanded', 'tour-data', 'search-content', 'guest-navigation'];
 const dataContext = vm.createContext({ window: {} });
 for (const name of sourceScripts) vm.runInContext(await readFile(resolve(root, `assets/${name}.js`), 'utf8'), dataContext);
 const locales = dataContext.window.ANOTHER_HOUSE_SEARCH;
@@ -33,13 +33,13 @@ for (const [language, locale] of Object.entries(locales)) {
   if(!operationsScript){operationsScript=document.createElement('script');document.querySelector('script[src^="assets/content-updates.js"]').before(operationsScript);}
   operationsScript.setAttribute('defer','');operationsScript.setAttribute('src','assets/operations-policies.js?v=20261125-1');
   const masterScript=document.querySelector('script[src^="assets/master-app.js"]');
-  masterScript.setAttribute('src', 'assets/master-app.js?v=20261217-1');
+  masterScript.setAttribute('src', 'assets/master-app.js?v=20261218-1');
   let inventoryScript=document.querySelector('script[src^="assets/amenity-inventory.js"]');
   if(!inventoryScript){inventoryScript=document.createElement('script');masterScript.before(inventoryScript);}
   inventoryScript.setAttribute('defer','');inventoryScript.setAttribute('src','assets/amenity-inventory.js?v=20261102-1');
   document.querySelector('script[src^="assets/airport-route-intent.js"]').setAttribute('src', 'assets/airport-route-intent.js?v=20261102-1');
   document.querySelector('script[src^="assets/search-content.js"]').setAttribute('src', 'assets/search-content.js?v=20261014-3');
-  document.querySelector('script[src^="assets/tour-app.js"]').setAttribute('src', 'assets/tour-app.js?v=20261014-3');
+  document.querySelector('script[src^="assets/tour-app.js"]').setAttribute('src', 'assets/tour-app.js?v=20261218-1');
   document.querySelectorAll('script[src]').forEach(script => script.setAttribute('defer', ''));
   if (!document.querySelector('link[data-tour-search]')) {
     const style = document.createElement('link');
@@ -114,6 +114,8 @@ for (const [language, locale] of Object.entries(locales)) {
     if (node.dataset.language === language) node.setAttribute('aria-current', 'page');
     else node.removeAttribute('aria-current');
   });
+  dataContext.window.AnotherNavigation.render(document,language);
+  document.querySelector('#bookingOptions').innerHTML = vm.runInContext('otaLinksMarkup()',context);
   const html = '<!doctype html>\n' + document.documentElement.outerHTML + '\n';
   const filename = locale.path === '/' ? 'index.html' : locale.path.slice(1) + '.html';
   await writeFile(resolve(root, filename), html);
@@ -129,10 +131,11 @@ for (const [language, locale] of Object.entries(locales)) {
     tourSchema({ tours, language, locale: tourLocale, title, description, lodging: schema }), null, 2
   ).replace(/</g, '\\u003c') + '\n';
   const base = tourDocument.createElement('base'); base.setAttribute('href', '/'); tourDocument.head.prepend(base);
-  // Prioritize this screen's existing hero instead of the hidden homepage hero.
-  tourDocument.querySelector('link[rel="preload"][href="assets/images/main-01.webp"]').setAttribute('href', tours.hero);
+  // Tour pages start with text. Avoid downloading the hidden home slideshow.
+  tourDocument.querySelector('link[rel="preload"][href="assets/images/main-01.webp"]')?.remove();
   tourDocument.querySelectorAll('.screen[data-screen="home"] img').forEach(img => img.setAttribute('loading', 'lazy'));
   tourDocument.documentElement.dataset.initialScreen = 'tours';
+  dataContext.window.AnotherNavigation.mark(tourDocument, 'tours');
   tourDocument.title = title;
   tourDocument.body.className = 'is-tours';
   tourDocument.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.dataset.screen === 'tours'));
@@ -152,7 +155,7 @@ for (const [language, locale] of Object.entries(locales)) {
     link.href = locales[link.dataset.language].path.replace(/\/$/, '') + '/tours';
   });
   await mkdir(resolve(root, locale.path.slice(1)), {recursive:true});
-  await writeFile(resolve(root, tourLocale.path.slice(1) + '.html'), '<!doctype html>\n' + tourDocument.documentElement.outerHTML + '\n');
+  await writeFile(resolve(root, tourLocale.path.slice(1) + '.html'), '<!doctype html>\n' + tourDocument.documentElement.outerHTML.replace(/^[ \t]+$/gm,'') + '\n');
 }
 for (const guide of accessGuides) {
   await mkdir(resolve(root, guide.home.slice(1)), { recursive: true });

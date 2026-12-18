@@ -300,7 +300,7 @@ test("check-in page matches the master overview and header rhythm",async()=>{
   assert.match(html,/\.guide-detail-screen \.device-card-stack \.device-header\{[^}]*grid-template-columns:42px[^}]*height:76px[^}]*padding:17px 18px/);
   assert.match(html,/\.restaurant-host-pick\{[^}]*height:76px[^}]*min-height:76px[^}]*padding:17px 18px/);
   assert.match(html,/<h2>체크인 • 체크아웃 안내<\/h2>/);
-  assert.match(html,/<strong>찾아오는 길<\/strong><small>공항과 역에서 숙소까지/);
+  assert.match(html,/<strong>숙소 찾아오기<\/strong><small>주소·지하철 출구·입구 사진/);
 });
 
 test("appliance cards stay compact and chat guide links reveal the relevant section",async()=>{
@@ -417,7 +417,7 @@ test("entrance signage stays attached to the image during fullscreen zoom",async
   assert.match(html,/\.image-lightbox\.is-zoomed \.image-lightbox-nav\{opacity:1;pointer-events:auto\}/);
   assert.match(html,/\.image-lightbox-signage \.entrance-sign\{z-index:6\}/);
   assert.match(html,/\.image-lightbox-signage \.photo-signage\{z-index:7\}/);
-  assert.match(html,/master-app\.js\?v=20261217-1/);
+  assert.match(html,/master-app\.js\?v=20261218-1/);
 });
 
 test("mobile shell remains fluid and avoids automatic input zoom across phone widths",async()=>{
@@ -442,7 +442,7 @@ test("arrival guide includes the verified N6701 night route in all five language
   assert.match(html,/\.arrival-night-table\{margin-top:14px\}/);
 });
 
-test("hamburger menu adds a five-language outbound airport guide after directions",async()=>{
+test("airport transport includes arrival and departure with correct outbound instructions",async()=>{
   const html=await read("index.html");
   const mirror=await read("guide-anotherhouse.html");
   const app=await read("assets/master-app.js");
@@ -451,9 +451,9 @@ test("hamburger menu adds a five-language outbound airport guide after direction
     assert.match(page,/id="airportDepartureContent"/);
     assert.match(page,/\.airport-departure-stack/);
   }
-  assert.match(app,/function ensureAirportDepartureMenuItem/);
-  assert.match(app,/transport\.insertAdjacentHTML\('afterend'/);
-  assert.match(app,/data-go="airport-departure"/);
+  assert.match(html,/data-go="airport-transfers"/);
+  assert.match(html,/data-go="airport-departure"/);
+  assert.match(html,/data-go="airport"/);
   assert.match(app,/airportPlaneIconMarkup/);
   assert.match(app,/airportInfoIconMarkup/);
   assert.doesNotMatch(app,/data-go="airport-departure"[^\n]*flight_takeoff/);
@@ -494,30 +494,18 @@ test("hamburger menu adds a five-language outbound airport guide after direction
   assert.match(html,/\.airport-departure-note\{[^}]*font-size:14px/);
 });
 
-test("hamburger menu places house rules after trash with a dedicated icon",async()=>{
+test("nine drawer links and the facilities index preserve laundry, waste and rules",async()=>{
   const html=await read("index.html");
   const app=await read("assets/master-app.js");
-  const order=[...html.matchAll(/<(?:button|a)\b(?=[^>]*class="menu-link")(?=[^>]*data-go="([^"]+)")[^>]*>/g)].map(match=>match[1]);
-  assert.deepEqual(order,["home","gallery","transport","checkin","wifi","appliances","laundry","trash","restaurants","tours"]);
-  const menuSegment=html.slice(html.indexOf('<aside class="menu-panel"'),html.indexOf('<div class="image-lightbox-backdrop"'));
-  assert.doesNotMatch(menuSegment,/data-go="guidebook"|게스트 가이드북/);
-  assert.match(menuSegment,/menu-panel-logo/);
-  assert.equal((menuSegment.match(/class="menu-icon"/g)||[]).length,10);
-  assert.match(app,/ensureRulesMenuItem\(\)/);
-  assert.match(app,/data-go="rules"/);
-  assert.match(app,/\['숙소 이용 규칙','함께 지키는 숙소 이용 규칙'\]/);
-  assert.match(app,/trash\.insertAdjacentHTML\('afterend'/);
-  assert.match(app,/const rulesIconMarkup='<span class="rules-check-icon" aria-hidden="true"><i><\/i><i><\/i><i><\/i><\/span>'/);
-  assert.match(app,/menu-icon">'\+rulesIconMarkup\+'<\/span>/);
-  assert.doesNotMatch(app,/<span class="mi">rule<\/span>/);
+  const nav=html.split('<nav class="menu-nav">')[1].split('</nav>')[0];
+  assert.deepEqual([...nav.matchAll(/data-go="([^"]+)"/g)].map(m=>m[1]),
+    ['home','gallery','airport-transfers','transport','checkin','wifi','appliances','restaurants','tours']);
+  assert.equal((nav.match(/class="menu-icon"/g)||[]).length,9);
+  assert.ok(app.includes("const extra=['laundry','trash','rules']"));
+  for(const name of ['laundry','trash','rules'])assert.ok(html.includes('data-screen="'+name+'"'));
+  assert.match(html,/menu-panel-logo/);
+  assert.match(html,/STAY ANOTHER LIFE/);
   assert.match(html,/\.rules-check-icon\{[^}]*grid-template-rows:repeat\(3,1fr\)/);
-  const houseRuleOrder=['쓰레기 배출','숙소 이용 규칙','주변 맛집'].map(name=>app.indexOf("['"+name+"'"));
-  assert.ok(houseRuleOrder[0]<houseRuleOrder[1]&&houseRuleOrder[1]<houseRuleOrder[2]);
-  assert.match(menuSegment,/STAY ANOTHER LIFE/);
-  for(const names of [["Trash","Restaurants","Nearby Tours"],["ごみ出し","周辺グルメ","近郊おすすめツアー"],["垃圾处理","周边美食","近郊推荐行程"]]){
-    const positions=names.map(name=>app.indexOf("['"+name+"'"));
-    assert.ok(positions[0]<positions[1]&&positions[1]<positions[2]);
-  }
 });
 
 test("guest access, Wi-Fi, taxi landmark, appliance menu, and TV icon use the approved details",async()=>{
@@ -534,7 +522,7 @@ test("guest access, Wi-Fi, taxi landmark, appliance menu, and TV icon use the ap
   assert.match(data,/landmark: I\('교촌치킨 동대문 1호점'/);
   assert.equal((data.match(/택시 하차 위치는 “교촌치킨 동대문 1호점”/g)||[]).length,2);
   assert.match(data,/appliances: \{ title: I\('냉난방 · 주방기기 · 비품 안내'/);
-  assert.match(app,/\['냉난방 · 주방기기 · 비품 안내','냉난방·주방기기·객실 비품 안내'\]/);
+  assert.ok(html.includes('객실·시설 안내</strong><small>객실·주방·비품·세탁·쓰레기·이용 규칙'));
   assert.match(app,/applianceNoticeMarkup[\s\S]*<span class="mi">tv<\/span>/);
   assert.doesNotMatch(app,/tv_off/);
   assert.match(app,/data-copy="\x27\+esc\(t\(p\.sections\[1\]\.body\)\)\+\x27"/);
@@ -585,8 +573,8 @@ test("check-in flow uses progressive disclosure above parking while house rules 
   const app=await read("assets/master-app.js");
   const data=await read("assets/site-data.js");
   const content=await read("assets/content-updates.js");
-  assert.match(html,/data-screen="rules"[^>]*>[\s\S]*?class="guide-detail-hero rules-hero"[\s\S]*?id="rulesContent"/);
-  assert.match(html,/class="guide-detail-hero rules-hero">[\s\S]*?<h2 class="page-title">숙소 이용 규칙<\/h2>/);
+  assert.match(html,/data-screen="rules"[^>]*>[\s\S]*?class="guide-detail-hero rules-hero guide-heading"[\s\S]*?id="rulesContent"/);
+  assert.match(html,/class="guide-detail-hero rules-hero guide-heading">[\s\S]*?<h2 class="page-title">숙소 이용 규칙<\/h2>/);
   assert.match(data,/rules: \{ title: I\('숙소 이용 규칙', 'House rules', '宿泊ルール', '住宿规则', "住宿規則"\), kicker: 'HOUSE RULES'/);
   assert.match(app,/function renderRulesPage\(\)/);
   assert.match(app,/function rulesEditorialMarkup\(r\)/);
@@ -596,7 +584,7 @@ test("check-in flow uses progressive disclosure above parking while house rules 
   assert.match(app,/supportTitle:'문제가 생겼다면'/);
   assert.match(app,/class="rule-time"><span>22:00<\/span><i><\/i><span>05:00<\/span>/);
   assert.match(app,/rule-kitchen-grid/);
-  const editorialSegment=app.slice(app.indexOf('function rulesEditorialMarkup'),app.indexOf('function ensureRulesMenuItem'));
+  const editorialSegment=app.slice(app.indexOf('function rulesEditorialMarkup'),app.indexOf('const navigation ='));
   assert.doesNotMatch(editorialSegment,/<ol class="steps"|steps\(/);
   assert.match(html,/\.rules-editorial\{[^}]*display:grid[^}]*gap:10px/);
   assert.match(html,/\.rule-kitchen-grid\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
@@ -807,7 +795,8 @@ test("tour totals stay data-driven and the shared logo chat launcher is availabl
   assert.match(data,/만나는 21개의 로컬 코스입니다/);
   assert.match(html,/추천 근교 투어 21곳 보기/);
   assert.match(tourApp,/const total = DATA\.places\.length/);
-  assert.match(masterApp,/const tourPlaceCount=window\.ANOTHER_HOUSE_TOURS\?\.places\?\.length\|\|20/);
+  assert.ok((await read('assets/guest-navigation.js')).includes('window.ANOTHER_HOUSE_TOURS.places.length'));
+  assert.ok(html.includes('서울 명소 21곳과 산책 코스'));
   assert.match(html,/class="concierge-launcher" id="openChatFab"/);
   assert.match(html,/aria-controls="chatPanel" aria-expanded="false"/);
   assert.match(html,/concierge-launcher[\s\S]*?another-house-logo-symbol\.webp/);

@@ -87,7 +87,6 @@
     $('.section-kicker', hero).textContent = DATA.kicker;
     $('h2', hero).textContent = t(DATA.title);
     $('.tour-hero-summary', hero).textContent = t(DATA.summary);
-    hero.style.backgroundImage = `linear-gradient(180deg,rgba(25,19,16,.08),rgba(25,19,16,.84)),url('${DATA.hero}')`;
     root.innerHTML = `<div class="restaurants-controls">
       <div class="restaurants-filter" role="tablist" aria-label="Tour categories">${DATA.categories.map((item) => `<button class="restaurant-chip ${item.id === category ? 'active' : ''}" type="button" data-tour-category="${esc(item.id)}">${esc(t(item.label))}</button>`).join('')}</div>
       <label class="restaurant-search"><span class="mi">search</span><input id="tourSearch" type="search" value="${esc(query)}" placeholder="${esc(t(DATA.searchPlaceholder))}"></label>
