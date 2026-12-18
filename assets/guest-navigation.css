@@ -1,5 +1,11 @@
-/* Another House guest navigation. The home photo carousel keeps its own styles. */
+/* Another House guest navigation. Keep photo controls clear of the fixed chat launcher. */
 :root{--nav-height:calc(68px + var(--safe,0px));--paper:#fffdf9;--walnut:#59382c;--sand:#f1dec7}
+.landing-hero .hero-slide-bars{
+  top:calc(82px + var(--safe-top,0px));bottom:auto;left:50%;right:auto;transform:translateX(-50%);
+  gap:0;padding:0 5px;width:max-content}
+.landing-hero .hero-slide-bar{position:relative;width:28px;height:32px;background:transparent;transition:none}
+.landing-hero .hero-slide-bar::before{content:"";position:absolute;top:calc(50% - 1.5px);left:5px;right:5px;height:3px;border-radius:99px;background:rgba(255,255,255,.5)}
+.landing-hero .hero-slide-bar.is-active::before{left:2px;right:2px;background:#fff}
 body:not(.is-home) .app .top{display:grid;grid-template-columns:52px minmax(0,1fr) 52px!important;align-items:center;gap:4px;padding-inline:15px}
 body:not(.is-home) .app .top #menuTop{order:0!important;justify-self:start}
 body:not(.is-home) .app .top h1{order:1;justify-self:center;min-width:0}
