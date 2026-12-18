@@ -1,0 +1,112 @@
+/* Another House guest navigation. The home photo carousel keeps its own styles. */
+:root{--nav-height:calc(68px + var(--safe,0px));--paper:#fffdf9;--walnut:#59382c;--sand:#f1dec7}
+body:not(.is-home) .app .top{display:grid;grid-template-columns:52px minmax(0,1fr) 52px!important;align-items:center;gap:4px;padding-inline:15px}
+body:not(.is-home) .app .top #menuTop{order:0!important;justify-self:start}
+body:not(.is-home) .app .top h1{order:1;justify-self:center;min-width:0}
+body:not(.is-home) .app .top .home-language{display:block;order:2;justify-self:end}
+body:not(.is-home) .home-language-btn{background:var(--paper);border:1px solid var(--line);color:var(--ink)}
+body:not(.is-home) .app .screen.active{padding-top:24px}
+body .app main .screen .guide-heading,body .app main .screen .gallery-head{
+  display:block;position:relative;margin:0;padding:2px 4px 19px;min-height:0;height:auto;
+  background:none!important;color:var(--ink);box-shadow:none;border:0;border-radius:0;overflow:visible}
+.screen .guide-heading::before,.screen .guide-heading::after{content:none!important}
+body .app .screen .guide-heading .section-kicker,body .app .screen .gallery-head .section-kicker{
+  display:block;margin:0 0 7px;font:700 12px/1.3 'Oxanium',sans-serif!important;letter-spacing:.11em!important;color:var(--signature);text-shadow:none}
+body .app .screen .guide-heading h2,body .app .screen .gallery-head h2{
+  font:800 clamp(23px,6.9vw,28px)/1.22 var(--font-main,sans-serif)!important;color:var(--ink)!important;text-shadow:none!important;margin:0;letter-spacing:-.035em!important;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+body .app .screen .guide-heading p:not(.section-kicker){margin:8px 0 0;color:#62554c!important;font-size:15px!important;font-weight:550!important;line-height:1.48;word-break:keep-all;text-wrap:pretty}
+body .app .screen .guide-heading p:empty{display:none}
+.screen .guide-heading h2:focus,.screen [data-guide-section]:focus{outline:none}
+.screen :is([data-guide-section],[data-appliance-panel],.appliance-category-portal){scroll-margin-top:calc(87px + var(--safe-top))}
+#menuPanel{width:min(365px,94vw);padding:calc(17px + var(--safe-top)) 16px calc(20px + var(--safe));height:100dvh;overscroll-behavior:contain;background:#f8f3ec}
+#menuPanel .menu-panel-head{min-height:65px;margin:0 0 10px;padding-inline:9px}
+#menuPanel .menu-panel-logo{width:66px;height:65px}
+#menuPanel #closeMenu{width:42px;height:42px;background:var(--paper);border-radius:50%}
+#menuPanel .menu-link,#stayDirectory .stay-row{
+  display:grid;grid-template-columns:26px minmax(0,1fr) 17px;gap:12px;align-items:center;min-height:76px;
+  padding:12px 14px;border:0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;text-align:left}
+#menuPanel .menu-link .menu-icon,.stay-row .menu-icon{display:grid;place-items:center;width:26px;height:26px;background:transparent;color:inherit}
+.menu-icon svg,.bottom .tab svg,.trip-link svg{width:23px;height:23px}
+#menuPanel .menu-link .menu-copy,.stay-row .menu-copy{display:block;min-width:0}
+#menuPanel .menu-copy strong,.stay-row strong{display:block;color:inherit;font-size:17px;font-weight:800;line-height:1.33;overflow-wrap:anywhere}
+#menuPanel .menu-copy small,.stay-row small{display:block;font-size:13px;line-height:1.4;color:#66564a;margin:4px 0 0;font-weight:550;word-break:keep-all;overflow-wrap:anywhere}
+#menuPanel .menu-link i,.stay-row i{font:600 17px/1 Arial,sans-serif;text-align:center}
+#menuPanel .menu-link i::after,.stay-row i::after{content:"↗"}
+#menuPanel .menu-link[aria-current]{color:#fff;background:var(--walnut);border-color:transparent;border-radius:7px}
+#menuPanel .menu-link[aria-current] small{color:#fff}
+#menuPanel .menu-link[aria-current] i::after{content:"✓"}
+#menuPanel .menu-footer-note{margin-top:22px;background:#eddfd0;color:var(--walnut);border:0;padding:19px 13px;border-radius:7px}
+body:has(#menuPanel.open){overflow:hidden}
+#stayDirectory{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#stayDirectory .stay-row:last-child{border-bottom:0}
+#guidebookContent{padding:0;background:none;box-shadow:none;border:0}
+#guidebookContent #printGuide{width:100%;margin-top:16px}
+#airportChoices{display:grid;gap:12px}
+.trip-link{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:23px 17px;color:var(--walnut);background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.trip-link:first-child{background:var(--walnut);color:white;border-color:var(--walnut)}
+.trip-link strong,.trip-link small{display:block;line-height:1.35}
+.trip-link strong{font-size:19px;font-weight:800}
+.trip-link small{margin-top:6px;font-size:14px}
+.trip-link i{font:400 22px/1 Arial}
+.trip-link svg{width:31px;height:31px}
+.arrival-link,.up-link{display:inline-flex;align-items:center;min-height:44px;color:var(--signature);font-size:15px;font-weight:750}
+.arrival-link{justify-content:center;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.up-link{margin:-8px 0 12px 3px}
+.app .screen .appliance-category-grid{gap:9px}
+.app .screen .appliance-category-card{min-height:80px;padding:13px;grid-template-columns:19px 40px minmax(0,1fr) 20px;gap:9px}
+.app .screen .appliance-category-icon{width:40px;height:40px}
+.app .screen .facility-more{background:var(--paper);color:var(--ink);min-height:67px}
+.app .screen .facility-more .appliance-category-icon{background:#f2e9e0}
+#checkinShortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 16px}
+#checkinShortcuts button{display:flex;align-items:center;justify-content:flex-start;flex-direction:column;gap:5px;min-width:0;font:inherit;font-size:14px;font-weight:700;
+  padding:13px 4px 9px;line-height:1.28;background:var(--paper);color:var(--ink);border-radius:10px;border:1px solid var(--line);word-break:keep-all;overflow-wrap:anywhere;cursor:pointer}
+#checkinShortcuts button:first-child{background:#f5e2ad;border-color:#e8d198}
+#checkinShortcuts .mi{font-size:24px}
+#checkinShortcuts .mi:last-child{font-size:18px;margin-top:auto}
+#checkinShortcuts strong{font-size:22px;line-height:1.2;font-weight:850;margin-block:3px 5px;font-variant-numeric:tabular-nums}
+#checkinShortcuts button:first-child strong{font-size:14px;text-wrap:balance}
+#checkinContent>.luggage-overview-row{grid-template-columns:30px minmax(0,1fr);grid-template-areas:"icon copy";padding:17px 15px;background:var(--paper);border-radius:13px;border:1px solid var(--line);margin:0}
+#checkinContent>.luggage-overview-row .checkin-row-icon{grid-area:icon}
+#checkinContent>.luggage-overview-row .luggage-overview-label{display:block;color:var(--signature);font-size:14px;line-height:1.3;margin-bottom:4px}
+#checkinContent>.luggage-overview-row strong{display:block;font-size:18px;margin-bottom:10px}
+.app .local-tabs{display:flex;gap:6px;padding:4px;border-radius:12px;background:#ecdfd4;margin:0 0 18px}
+.app .local-link{display:flex;flex:1;justify-content:center;align-items:center;text-align:center;color:var(--walnut);font-weight:700;min-height:44px;font-size:14px;line-height:1.32;padding:7px 4px;border-radius:9px;word-break:keep-all}
+.app .local-link[aria-current]{background:var(--signature);color:white}
+.app #bookingOptions{display:grid;grid-template-columns:1fr;gap:12px}
+#bookingOptions a.ota-link{display:flex;width:100%;justify-content:center;background:white;border:1px solid var(--line);border-radius:12px;align-items:center;min-height:82px}
+#bookingOptions a.ota-link img{width:auto;max-width:65%;height:27px}
+#bookingOptions a.ota-link[data-ota="agoda"] img{height:36px}
+.app :is(.trip-link,.facility-more,.arrival-link,.up-link,.local-link,.tab){text-decoration:none}
+:where(#menuPanel,.bottom,.app) :is(a,button,summary):focus-visible{outline:2px solid #bc5121;outline-offset:2px}
+@media screen{
+  .app .bottom{display:grid;position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:40;
+    width:min(480px,100%);margin:0;height:var(--nav-height);padding:6px 8px calc(6px + var(--safe));gap:3px;
+    grid-template-columns:.72fr .78fr 1.22fr 1.22fr 1fr;background:#f8f5ef;border:0;border-top:1px solid #e4dbd2;box-shadow:0 -5px 18px #432c1a08}
+  body.is-home:not(.hero-scrolled) .app .bottom{display:none}
+  .app .bottom a.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:4px;
+    padding:3px 1px;margin:0;height:100%;line-height:1.2;font-size:13px;font-weight:720;letter-spacing:-.035em;
+    color:var(--ink);background:none;border:0;border-radius:6px;white-space:nowrap}
+  .app .bottom a.tab[data-go="booking"]{background:var(--sand);color:var(--walnut)}
+  .app .bottom .tab[aria-current]{background:#f6e4af;color:#493120}
+  .app .bottom .tab[data-go="booking"][aria-current]{background:var(--walnut);color:white}
+  .app .bottom a.tab::before,.app .bottom a.tab::after{display:none}
+  .app .screen{padding-bottom:calc(var(--nav-height) + 80px)!important}
+  body:not(.is-home) #chatGreeting{display:none!important}
+  body:is(:not(.is-home),.hero-scrolled) #conciergeWidget{bottom:calc(var(--nav-height) + 12px + var(--nav-lift,0px));padding-bottom:0;--concierge-caption-space:0px}
+  body:is(:not(.is-home),.hero-scrolled) #openChatFab{width:48px;height:48px;min-width:0;min-height:0}
+  body:is(:not(.is-home),.hero-scrolled) #openChatFab img{width:29px;height:auto}
+  body:is(:not(.is-home),.hero-scrolled) #chatLauncherCompact{display:none}
+  body.is-home.hero-scrolled #chatGreeting{right:60px}
+  body:has(.chat-panel.open,.image-lightbox.open) .bottom{visibility:hidden}
+}
+@media(max-width:370px){
+  body:not(.is-home) .app .top{padding-inline:10px}
+  .app .bottom{padding-inline:3px;gap:2px}
+  .app .bottom a.tab{font-size:12px}
+  .app .bottom:lang(ja) a.tab{font-size:11px}
+  #menuPanel .menu-link,#stayDirectory .stay-row{gap:8px;padding-inline:9px}
+  #menuPanel .menu-copy strong{font-size:16px}
+  #checkinShortcuts button{font-size:12px}
+  #checkinShortcuts button:first-child strong{font-size:13px}
+}
+@media print{.app .bottom,#checkinShortcuts,.local-tabs,#printGuide,.up-link{display:none!important}}

@@ -32,14 +32,14 @@ test('legacy home/tour aliases redirect once, preserve locale and attribution, a
   for (const route of context.routes.matcher) assert.equal(typeof route,'string');
 });
 
-test('home and tour documents prioritize the correct hero and defer below-fold photos and ordered scripts', async () => {
+test('home and tour documents preload only the home hero and defer below-fold photos and ordered scripts', async () => {
   for (const home of homes) {
     const homeFile=home==='/'?'index.html':home.slice(1)+'.html';
     const {document: h}=parseHTML(await read(homeFile));
     const {document: t}=parseHTML(await read(tourPath(home).slice(1)+'.html'));
     assert.ok(h.querySelector('link[rel="preload"][href="assets/images/main-01.webp"]'));
     assert.ok(!t.querySelector('link[rel="preload"][href="assets/images/main-01.webp"]'));
-    assert.ok(t.querySelector('link[rel="preload"][href="/assets/images/tours/seoul-my-soul-night-hero.webp"]'));
+    assert.ok(!t.querySelector('link[rel="preload"][href="/assets/images/tours/seoul-my-soul-night-hero.webp"]'));
     for (const d of [h,t]) {
       for (const script of d.querySelectorAll('script[src]')) assert.ok(script.hasAttribute('defer'));
       for (const img of d.querySelectorAll('.previous-gallery-mosaic img,#homeNearby img,#homeTours img')) assert.equal(img.getAttribute('loading'),'lazy');
